@@ -1,6 +1,6 @@
 // Service Worker — คู่มือตำรวจจราจร
-const CACHE_VER = 'traffic-police-v6';
-const CACHE_STATIC = 'static-v6';
+const CACHE_VER = 'traffic-police-v7';
+const CACHE_STATIC = 'static-v7';
 const CACHE_PDF = 'pdf-cache-v1';
 
 const STATIC_FILES = [
@@ -55,10 +55,11 @@ self.addEventListener('fetch', e => {
   // ข้ามคำขอที่ไม่ใช่ GET
   if (e.request.method !== 'GET') return;
 
-  // Network-only สำหรับ Firebase/API (ไม่ cache)
-  if (url.includes('/api/') || url.includes('firestore.googleapis') ||
-      url.includes('identitytoolkit') || url.includes('firebase') ||
-      url.includes('securetoken')) {
+  // ข้ามคำขอนอก origin (gstatic, googleapis, fonts ฯลฯ) — ให้ browser จัดการเอง
+  if (!url.startsWith(self.location.origin)) return;
+
+  // Network-only สำหรับ API endpoint ของเราเอง (ไม่ cache)
+  if (url.includes('/api/')) {
     e.respondWith(fetch(e.request).catch(() => new Response('', {status: 503})));
     return;
   }
