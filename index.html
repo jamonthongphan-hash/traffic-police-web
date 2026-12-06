@@ -114,9 +114,9 @@
   [data-theme="dark"] .main-container { background: var(--bg-page); }
 
   /* ── Dark Mode: cards & lists ── */
-  [data-theme="dark"] .quick-card     { background: var(--bg-card) !important; color: var(--text) !important; }
-  [data-theme="dark"] .quick-card .title { color: var(--text) !important; }
-  [data-theme="dark"] .quick-card .desc  { color: var(--text2) !important; }
+  [data-theme="dark"] .quick-card     { background: var(--card-color, #164E8A) !important; }
+  [data-theme="dark"] .quick-card .title { color: white !important; }
+  [data-theme="dark"] .quick-card .desc  { color: rgba(255,255,255,0.82) !important; }
   [data-theme="dark"] .doc-section    { background: var(--bg-card); border-color: var(--border); }
   [data-theme="dark"] .doc-list       { background: var(--bg-card); }
   [data-theme="dark"] .doc-item       { background: var(--bg-card) !important; border-color: var(--border); color: var(--text) !important; }
@@ -388,41 +388,67 @@
     margin-bottom: 40px;
   }
   .quick-card {
-    background: white;
+    background: var(--card-color, #164E8A);
     border-radius: var(--radius);
-    padding: 20px;
+    padding: 20px 18px 16px;
     text-align: center;
     cursor: pointer;
     transition: all 0.25s;
-    box-shadow: var(--shadow);
-    border: 2px solid transparent;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.22);
+    border: none;
     position: relative;
     overflow: hidden;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
   }
   .quick-card::before {
     content: '';
     position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 4px;
-    background: var(--card-color, var(--blue));
+    inset: 0;
+    background: linear-gradient(145deg, rgba(255,255,255,0.10) 0%, rgba(0,0,0,0.12) 100%);
+    pointer-events: none;
+    border-radius: inherit;
   }
   .quick-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 32px rgba(13,27,75,0.15);
-    border-color: var(--card-color, var(--blue));
+    transform: translateY(-6px);
+    box-shadow: 0 12px 36px rgba(0,0,0,0.30);
+    filter: brightness(1.08);
   }
-  .quick-card .icon { font-size: 32px; margin-bottom: 10px; }
+  .quick-card .icon {
+    font-size: 36px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.28);
+    transition: transform 0.25s;
+    position: relative;
+    z-index: 1;
+  }
+  .quick-card:hover .icon { transform: scale(1.10) rotate(-4deg); }
   .quick-card .title {
     font-size: 14px;
     font-weight: 700;
-    color: var(--text);
+    color: white;
     line-height: 1.4;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    position: relative;
+    z-index: 1;
   }
   .quick-card .desc {
     font-size: 12px;
-    color: var(--text2);
+    color: rgba(255,255,255,0.82);
     margin-top: 6px;
     line-height: 1.5;
+    position: relative;
+    z-index: 1;
   }
 
   /* ======= CONTENT PAGE ======= */
@@ -514,11 +540,12 @@
     flex-shrink: 0;
     margin-top: 2px;
   }
-  .doc-item-text { flex: 1; }
+  .doc-item-text { flex: 1; min-width: 0; }
   .doc-item-title { font-size: 15px; color: var(--text); font-weight: 500; }
   .doc-item-title a { color: var(--text); }
   .doc-item-title a:hover { color: var(--blue); }
   .no-link { color: #999; font-size: 12px; margin-top: 2px; }
+  .doc-item-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
   .doc-badge {
     background: #E3F2FD;
     color: #1565C0;
@@ -602,6 +629,52 @@
   .copy-link-btn:hover { background: var(--navy); border-color: var(--navy); color: white; }
   .copy-link-btn.copied { background: #2e7d32; border-color: #2e7d32; color: white; }
   .copy-link-btn .copy-label { font-size: 12px; font-weight: 600; }
+
+  /* ======= NEW DOC NOTIFICATION BANNER ======= */
+  #newDocBanner {
+    position: fixed; top: 60px; left: 50%; transform: translateX(-50%) translateY(-120px);
+    background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%);
+    color: #fff; padding: 12px 24px 12px 18px; border-radius: 50px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.3); z-index: 9900;
+    display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600;
+    transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+    white-space: nowrap; cursor: pointer;
+  }
+  #newDocBanner.show { transform: translateX(-50%) translateY(0); }
+  #newDocBanner button { background: rgba(255,255,255,0.25); border: none; color: #fff; border-radius: 20px; padding: 2px 10px; cursor: pointer; font-size: 13px; }
+
+  /* ======= LINE SHARE BUTTON ======= */
+  .line-btn {
+    flex-shrink: 0; background: none; border: 1.5px solid #dde3f0;
+    border-radius: 8px; padding: 6px 9px; cursor: pointer;
+    font-size: 15px; color: #06c755; transition: all 0.18s;
+    display: flex; align-items: center; gap: 3px; white-space: nowrap;
+    line-height: 1;
+  }
+  .line-btn:hover { background: #06c755; border-color: #06c755; color: white; }
+  [data-theme="dark"] .line-btn { border-color: var(--border); }
+  [data-theme="dark"] .line-btn:hover { background: #06c755; border-color: #06c755; color: white; }
+
+  /* ======= BOOKMARK BUTTON ======= */
+  .bm-btn {
+    flex-shrink: 0; background: none; border: 1.5px solid #dde3f0;
+    border-radius: 8px; padding: 6px 9px; cursor: pointer;
+    font-size: 16px; color: #bbb; transition: all 0.18s;
+    display: flex; align-items: center; gap: 3px; white-space: nowrap;
+    line-height: 1;
+  }
+  .bm-btn:hover { border-color: #f4a700; color: #f4a700; background: #fff8e1; }
+  .bm-btn.active { border-color: #f4a700; color: #f4a700; background: #fff8e1; }
+  [data-theme="dark"] .bm-btn { border-color: var(--border); color: #666; }
+  [data-theme="dark"] .bm-btn:hover, [data-theme="dark"] .bm-btn.active { border-color: #f4a700; color: #f4a700; background: rgba(244,167,0,0.12); }
+
+  /* ======= BOOKMARKS SECTION (home page) ======= */
+  #bmSection { margin-bottom: 28px; }
+  #bmSection .bm-empty {
+    text-align: center; padding: 24px 16px; color: var(--text2); font-size: 13px;
+    background: var(--bg2); border-radius: var(--radius); border: 1.5px dashed #dde3f0;
+  }
+  [data-theme="dark"] #bmSection .bm-empty { background: #1a2340; border-color: #2a3a5c; }
 
   /* ======= PDF PREVIEW MODAL ======= */
   #pdfModal {
@@ -746,6 +819,293 @@
 
   /* ======= SEARCH RESULTS ======= */
   #search-area { display: none; }
+  #quiz-area   { display: none; }
+  #law-area    { display: none; }
+
+  /* ======= LAW LIBRARY ======= */
+  .law-wrap { max-width: 960px; margin: 0 auto; padding: 0 0 40px; }
+  .law-top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .law-top-bar h2 { font-size: 20px; color: var(--navy); font-weight: 700; }
+  [data-theme="dark"] .law-top-bar h2 { color: var(--gold); }
+  .law-search-row { display: flex; gap: 8px; margin-bottom: 20px; }
+  .law-search-row input {
+    flex: 1; padding: 10px 16px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: var(--bg-card);
+    font-size: 15px; color: var(--text); font-family: inherit;
+  }
+  .law-search-row input:focus { outline: none; border-color: var(--navy); }
+  [data-theme="dark"] .law-search-row input { background: #242840; border-color: var(--border); }
+  .law-cards { display: flex; flex-direction: column; gap: 12px; }
+  .law-card {
+    background: var(--bg-card); border-radius: var(--radius); border: 1.5px solid var(--border);
+    padding: 18px 20px; cursor: pointer; transition: box-shadow 0.15s, border-color 0.15s;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .law-card:hover { box-shadow: var(--shadow); border-color: var(--navy); }
+  [data-theme="dark"] .law-card { background: var(--bg-card); border-color: var(--border); }
+  [data-theme="dark"] .law-card:hover { border-color: var(--gold); }
+  .law-card-icon { font-size: 32px; flex-shrink: 0; }
+  .law-card-body { flex: 1; }
+  .law-card-name { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  [data-theme="dark"] .law-card-name { color: var(--gold); }
+  .law-card-meta { font-size: 13px; color: var(--text2); display: flex; gap: 10px; flex-wrap: wrap; }
+  .law-card-badge { background: var(--lightblue); color: var(--navy); font-size: 12px; padding: 2px 8px; border-radius: 20px; }
+  [data-theme="dark"] .law-card-badge { background: #1e3a5f; color: #7eb8f7; }
+  .law-card-note { font-size: 12px; color: var(--text2); margin-top: 4px; font-style: italic; }
+  .law-card-arr { font-size: 20px; color: var(--text2); flex-shrink: 0; }
+
+  /* Law detail */
+  .law-detail-wrap { max-width: 960px; margin: 0 auto; padding: 0 0 40px; }
+  .law-detail-header {
+    background: var(--bg-card); border-radius: var(--radius); border: 1.5px solid var(--border);
+    padding: 20px 24px; margin-bottom: 20px;
+    display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+  }
+  .law-detail-title { font-size: 20px; font-weight: 700; color: var(--navy); flex: 1; }
+  [data-theme="dark"] .law-detail-title { color: var(--gold); }
+  .law-detail-meta { font-size: 13px; color: var(--text2); margin-top: 6px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .law-toc {
+    background: var(--bg-card); border-radius: var(--radius); border: 1.5px solid var(--border);
+    padding: 16px 20px; margin-bottom: 20px;
+  }
+  .law-toc h4 { font-size: 14px; font-weight: 700; color: var(--text2); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .law-toc-items { display: flex; flex-wrap: wrap; gap: 8px; }
+  .law-toc-item {
+    background: var(--gray2); color: var(--navy); font-size: 13px; padding: 4px 12px;
+    border-radius: 20px; cursor: pointer; transition: background 0.15s;
+  }
+  .law-toc-item:hover { background: var(--navy); color: white; }
+  [data-theme="dark"] .law-toc-item { background: #1e2235; color: #a8b0d0; }
+  [data-theme="dark"] .law-toc-item:hover { background: var(--navy2); color: white; }
+  .law-section-group { margin-bottom: 28px; }
+  .law-section-group-title {
+    font-size: 14px; font-weight: 700; color: var(--text2); text-transform: uppercase;
+    letter-spacing: 0.05em; padding: 10px 0 6px; border-bottom: 2px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .law-section-subgroup-title {
+    font-size: 13px; font-weight: 600; color: var(--blue); margin: 10px 0 6px;
+  }
+  .law-section-item {
+    background: var(--bg-card); border-radius: var(--radius2); border: 1.5px solid var(--border);
+    padding: 14px 18px; margin-bottom: 8px;
+  }
+  .law-section-item.has-content { border-left: 4px solid var(--navy); }
+  .law-section-item.no-content { border-left: 4px solid var(--border); opacity: 0.7; }
+  [data-theme="dark"] .law-section-item.has-content { border-left-color: var(--gold); }
+  .law-section-num { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+  [data-theme="dark"] .law-section-num { color: var(--gold2); }
+  .law-section-text { font-size: 15px; line-height: 1.8; color: var(--text); white-space: pre-wrap; }
+  .law-section-empty { font-size: 14px; color: var(--text2); font-style: italic; }
+  .law-section-search input {
+    width: 100%; padding: 10px 16px; border-radius: 10px; margin-bottom: 16px;
+    border: 1.5px solid var(--border); background: var(--bg-card);
+    font-size: 15px; color: var(--text); font-family: inherit;
+  }
+  .law-section-search input:focus { outline: none; border-color: var(--navy); }
+  [data-theme="dark"] .law-section-search input { background: #242840; }
+  .law-highlight { background: #fff176; color: #000; border-radius: 3px; padding: 0 2px; }
+  [data-theme="dark"] .law-highlight { background: #4a3a00; color: #ffd54f; }
+  .law-progress { font-size: 12px; color: var(--text2); font-style: italic; margin-top: 6px; }
+  .law-source-link { font-size: 12px; color: var(--blue); text-decoration: underline; }
+
+  /* ===== AI ASSISTANT CARD (home page) ===== */
+  .ai-entry-card {
+    background: linear-gradient(135deg, #BF360C 0%, #E64A19 50%, #FF5722 100%);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 4px 20px rgba(230,74,25,0.3);
+    text-decoration: none;
+    transition: transform 0.18s, box-shadow 0.18s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .ai-entry-card:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(230,74,25,0.4); }
+  .ai-entry-card::before {
+    content: '';
+    position: absolute; top: -30px; right: -30px;
+    width: 130px; height: 130px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 50%;
+  }
+  .ai-entry-card .ai-icon { font-size: 42px; flex-shrink: 0; position: relative; z-index: 1; }
+  .ai-entry-card .ai-body { flex: 1; min-width: 0; position: relative; z-index: 1; }
+  .ai-entry-card .ai-title { font-size: 17px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+  .ai-entry-card .ai-desc  { font-size: 13px; color: rgba(255,255,255,0.82); line-height: 1.5; }
+  .ai-entry-card .ai-badge {
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3);
+    color: #fff; font-size: 11px; font-weight: 700;
+    padding: 3px 10px; border-radius: 50px; white-space: nowrap;
+    position: relative; z-index: 1; flex-shrink: 0;
+  }
+  @media (max-width: 600px) {
+    .ai-entry-card { flex-wrap: wrap; padding: 18px 16px; }
+    .ai-entry-card .ai-badge { margin-left: 62px; }
+  }
+
+  /* ===== QUIZ ENTRY BANNER (home page) ===== */
+  .quiz-entry-banner {
+    background: linear-gradient(135deg, #0D2B6B 0%, #1565C0 55%, #0D47A1 100%);
+    border-radius: 20px;
+    padding: 32px 36px;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 6px 28px rgba(21,101,192,0.35);
+    cursor: pointer;
+    transition: transform 0.18s, box-shadow 0.18s;
+  }
+  .quiz-entry-banner:hover { transform: translateY(-3px); box-shadow: 0 10px 36px rgba(21,101,192,0.45); }
+  .quiz-entry-banner::before {
+    content: '';
+    position: absolute; top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+  .quiz-entry-banner::after {
+    content: '';
+    position: absolute; bottom: -60px; right: 120px;
+    width: 150px; height: 150px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+  }
+  .quiz-banner-icon {
+    font-size: 60px; flex-shrink: 0; line-height: 1;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3));
+    position: relative; z-index: 1;
+  }
+  .quiz-banner-body { flex: 1; min-width: 0; position: relative; z-index: 1; }
+  .quiz-banner-body h3 {
+    font-size: 22px; font-weight: 800; color: #fff;
+    margin: 0 0 6px; line-height: 1.3;
+  }
+  .quiz-banner-body p {
+    font-size: 14px; color: rgba(255,255,255,0.8);
+    margin: 0 0 16px; line-height: 1.5;
+  }
+  .quiz-banner-stats {
+    display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px;
+  }
+  .quiz-banner-stat {
+    display: flex; flex-direction: column; align-items: center;
+    background: rgba(255,255,255,0.12); border-radius: 10px;
+    padding: 8px 16px; min-width: 70px;
+  }
+  .quiz-banner-stat .n { font-size: 20px; font-weight: 900; color: #FFD54F; line-height: 1.1; }
+  .quiz-banner-stat .l { font-size: 11px; color: rgba(255,255,255,0.75); margin-top: 2px; }
+  .quiz-banner-cta {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #FFD54F; color: #0D2B6B;
+    font-size: 15px; font-weight: 800;
+    padding: 12px 28px; border-radius: 50px; border: none; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    transition: background 0.15s, transform 0.15s;
+    white-space: nowrap;
+  }
+  .quiz-banner-cta:hover { background: #FFE57F; transform: scale(1.04); }
+  @media (max-width: 600px) {
+    .quiz-entry-banner { flex-direction: column; align-items: flex-start; padding: 24px 20px; gap: 16px; }
+    .quiz-banner-icon { font-size: 44px; }
+    .quiz-banner-body h3 { font-size: 18px; }
+    .quiz-banner-cta { width: 100%; justify-content: center; }
+  }
+
+  /* ===== QUIZ UI ===== */
+  .quiz-wrap { max-width: 760px; margin: 0 auto; padding: 24px 0 48px; }
+  .quiz-top-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .quiz-top-bar h2 { flex: 1; font-size: 20px; font-weight: 700; color: var(--text1); }
+  .quiz-top-bar .btn-back { flex-shrink: 0; }
+
+  /* Section selection */
+  .quiz-section-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
+  .quiz-sec-card {
+    background: var(--bg-card); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 16px 18px; cursor: pointer;
+    transition: all 0.18s; display: flex; align-items: center; gap: 12px;
+  }
+  .quiz-sec-card:hover { border-color: #1565C0; transform: translateY(-2px); box-shadow: 0 4px 16px rgba(21,101,192,0.15); }
+  .quiz-sec-card .sec-icon { font-size: 26px; flex-shrink: 0; }
+  .quiz-sec-card .sec-info { min-width: 0; }
+  .quiz-sec-card .sec-title { font-weight: 700; font-size: 14px; color: var(--text1); }
+  .quiz-sec-card .sec-count { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  /* Progress bar */
+  .quiz-progress-bar { height: 6px; background: var(--border); border-radius: 3px; margin-bottom: 20px; overflow: hidden; }
+  .quiz-progress-fill { height: 100%; background: linear-gradient(90deg,#1565C0,#1976D2); border-radius: 3px; transition: width 0.3s; }
+  .quiz-progress-label { font-size: 13px; color: var(--text2); text-align: right; margin-bottom: 6px; }
+
+  /* Question card */
+  .quiz-question-card {
+    background: var(--bg-card); border-radius: 16px;
+    padding: 28px 28px 20px; border: 1.5px solid var(--border);
+    margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .quiz-question-card .q-no { font-size: 12px; font-weight: 700; color: #1565C0; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; }
+  .quiz-question-card .q-text { font-size: 16px; font-weight: 600; line-height: 1.6; color: var(--text1); }
+
+  /* Choices */
+  .quiz-choices { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-choice-btn {
+    background: var(--bg-card); border: 2px solid var(--border);
+    border-radius: 12px; padding: 13px 18px; cursor: pointer; text-align: left;
+    font-size: 15px; color: var(--text1); line-height: 1.5; transition: all 0.15s;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .quiz-choice-btn .choice-letter { font-weight: 700; color: #1565C0; flex-shrink: 0; min-width: 20px; }
+  .quiz-choice-btn:hover:not(:disabled) { border-color: #1565C0; background: rgba(21,101,192,0.07); }
+  .quiz-choice-btn.correct  { border-color: #2E7D32; background: rgba(46,125,50,0.12); color: var(--text1); }
+  .quiz-choice-btn.correct .choice-letter { color: #2E7D32; }
+  .quiz-choice-btn.wrong    { border-color: #C62828; background: rgba(198,40,40,0.1); color: var(--text1); }
+  .quiz-choice-btn.wrong .choice-letter { color: #C62828; }
+  .quiz-choice-btn:disabled { cursor: default; }
+
+  /* Feedback line */
+  .quiz-feedback { margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+  .quiz-feedback.correct { background: rgba(46,125,50,0.12); color: #2E7D32; }
+  .quiz-feedback.wrong   { background: rgba(198,40,40,0.1); color: #C62828; }
+
+  /* Nav row */
+  .quiz-nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 12px; flex-wrap: wrap; }
+  .quiz-btn-primary {
+    background: #1565C0; color: #fff; border: none; border-radius: 10px;
+    padding: 11px 28px; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 0.18s;
+  }
+  .quiz-btn-primary:hover { background: #0D47A1; }
+  .quiz-btn-secondary {
+    background: var(--bg-card); color: var(--text1); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 10px 20px; font-size: 14px; cursor: pointer; transition: all 0.18s;
+  }
+  .quiz-btn-secondary:hover { border-color: #1565C0; color: #1565C0; }
+
+  /* Score screen */
+  .quiz-score-card {
+    background: var(--bg-card); border-radius: 20px; padding: 40px 32px;
+    text-align: center; border: 1.5px solid var(--border); box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  .quiz-score-circle {
+    width: 120px; height: 120px; border-radius: 50%; margin: 0 auto 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; font-weight: 900;
+  }
+  .quiz-score-circle.pass { background: rgba(46,125,50,0.15); color: #2E7D32; border: 4px solid #2E7D32; }
+  .quiz-score-circle.fail { background: rgba(198,40,40,0.1); color: #C62828; border: 4px solid #C62828; }
+  .quiz-score-card h3 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  .quiz-score-card .score-desc { font-size: 15px; color: var(--text2); margin-bottom: 28px; }
+  .quiz-score-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+  /* Loading skeleton */
+  .quiz-loading { text-align: center; padding: 60px 0; color: var(--text2); font-size: 15px; }
+  .quiz-loading .spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: #1565C0; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
   .search-result-item {
     background: white;
     border-radius: var(--radius2);
@@ -759,6 +1119,11 @@
   .search-result-item:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
   .search-result-cat { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
   .search-result-title { font-size: 15px; font-weight: 600; color: var(--navy); }
+  .search-result-excerpt { font-size: 12.5px; color: var(--text2); margin-top: 4px; line-height: 1.55; }
+  .search-result-excerpt mark { background: #fff176; color: #333; border-radius: 2px; padding: 0 2px; }
+  .search-result-title mark { background: #fff176; color: inherit; border-radius: 2px; padding: 0 2px; }
+  [data-theme="dark"] .search-result-excerpt mark, [data-theme="dark"] .search-result-title mark { background: #856404; color: #ffe; }
+  .search-result-actions { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; align-items:center; }
   mark { background: #fff9c4; color: inherit; padding: 0 2px; border-radius: 2px; }
 
   /* ======= FOOTER ======= */
@@ -1001,9 +1366,10 @@
   <p>กฎหมาย ระเบียบ ข้อบังคับ ประกาศ คำสั่ง หนังสือสั่งการ คู่มือการปฏิบัติงาน</p>
   <span class="badge" id="heroBadge"></span>
   <div class="hero-stats" id="heroStats">
-    <div class="stat-item"><div class="num" id="statCat">0</div><div class="label">หมวดหมู่</div></div>
-    <div class="stat-item"><div class="num" id="statDoc">0</div><div class="label">เอกสาร</div></div>
-    <div class="stat-item"><div class="num" id="statSec">0</div><div class="label">หมวดย่อย</div></div>
+    <div class="stat-item"><div class="num" id="statCat">—</div><div class="label">หมวดหมู่</div></div>
+    <div class="stat-item"><div class="num" id="statDoc">—</div><div class="label">เอกสาร</div></div>
+    <div class="stat-item"><div class="num" id="statSec">—</div><div class="label">หมวดย่อย</div></div>
+    <div class="stat-item" onclick="showQuiz()" style="cursor:pointer" title="เปิดแบบทดสอบ"><div class="num" style="color:var(--gold)">487</div><div class="label">ข้อสอบ</div></div>
   </div>
 </section>
 
@@ -1020,8 +1386,43 @@
       </div>
       <div id="recentList" style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
+    <!-- Bookmarks Section -->
+    <div id="bmSection" style="display:none">
+      <div class="section-title" style="display:flex;align-items:center;justify-content:space-between">
+        <h3>⭐ รายการโปรด</h3>
+        <button onclick="clearAllBookmarks()" style="font-size:12px;color:#999;background:none;border:none;cursor:pointer;padding:4px 8px">ล้างทั้งหมด</button>
+      </div>
+      <div id="bmList"></div>
+    </div>
+    <!-- AI ASSISTANT CARD -->
+    <a class="ai-entry-card" href="https://pinai-fine.police.go.th/portal/landing" target="_blank" rel="noopener" aria-label="เปิดคู่หูจราจร AI">
+      <div class="ai-icon">🤖</div>
+      <div class="ai-body">
+        <div class="ai-title">คู่หูจราจร AI — ถามตอบกฎหมายจราจร</div>
+        <div class="ai-desc">ผู้ช่วยอัจฉริยะสำหรับ จนท.ตำรวจจราจร · ค้นหาและสรุปข้อมูลด้านงานจราจร</div>
+      </div>
+      <div class="ai-badge">🔗 เปิดใช้งาน</div>
+    </a>
+
     <div class="section-title"><h3>📂 หมวดหมู่ทั้งหมด</h3></div>
     <div class="quick-grid" id="quickGrid"></div>
+
+    <!-- QUIZ ENTRY BANNER -->
+    <div class="quiz-entry-banner" onclick="showQuiz()" role="button" aria-label="เข้าทำแบบทดสอบความรู้จราจร" style="margin-top:32px;margin-bottom:0">
+      <div class="quiz-banner-icon">📝</div>
+      <div class="quiz-banner-body">
+        <h3>แบบทดสอบความรู้ด้านการจราจร</h3>
+        <p>ทดสอบความรู้ กฎหมายจราจร ป้ายจราจร สัญญาณไฟ และข้อปฏิบัติสำหรับตำรวจจราจร</p>
+        <div class="quiz-banner-stats">
+          <div class="quiz-banner-stat"><span class="n">487</span><span class="l">ข้อสอบ</span></div>
+          <div class="quiz-banner-stat"><span class="n">12</span><span class="l">หมวดหมู่</span></div>
+          <div class="quiz-banner-stat"><span class="n">80%</span><span class="l">เกณฑ์ผ่าน</span></div>
+        </div>
+        <button class="quiz-banner-cta" onclick="event.stopPropagation();showQuiz()">
+          ✏️ เข้าทำแบบทดสอบ
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- CONTENT AREA -->
@@ -1047,6 +1448,45 @@
     <div id="searchResults"></div>
   </div>
 
+  <!-- QUIZ AREA -->
+  <div id="quiz-area">
+    <div class="quiz-wrap">
+      <div class="quiz-top-bar">
+        <h2 id="quizAreaTitle">📝 แบบทดสอบความรู้</h2>
+        <button class="btn-back" onclick="showHome()">← กลับหน้าหลัก</button>
+      </div>
+      <div id="quizContent">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- LAW LIBRARY AREA -->
+  <div id="law-area">
+    <!-- Law list view -->
+    <div id="law-list-view" class="law-wrap">
+      <div class="law-top-bar">
+        <h2>⚖️ คลังกฎหมายจราจร</h2>
+        <button class="btn-back" onclick="showHome()">← กลับหน้าหลัก</button>
+      </div>
+      <div class="law-search-row">
+        <input type="text" id="lawListSearch" placeholder="ค้นหากฎหมาย..." oninput="filterLawList(this.value)">
+      </div>
+      <div class="law-cards" id="lawCards"><!-- filled by JS --></div>
+    </div>
+    <!-- Law detail view -->
+    <div id="law-detail-view" style="display:none" class="law-detail-wrap">
+      <div class="law-top-bar" style="margin-bottom:16px">
+        <h2 id="lawDetailTitle">⚖️ กฎหมาย</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn-back" onclick="showLawList()">← กลับรายการกฎหมาย</button>
+          <button class="btn-back" onclick="showHome()">🏠 หน้าหลัก</button>
+        </div>
+      </div>
+      <div id="lawDetailContent"><!-- filled by JS --></div>
+    </div>
+  </div>
+
 </div>
 
 <!-- FOOTER -->
@@ -1066,7 +1506,14 @@
         <li><a href="#" onclick="showCat('ptm')">ระบบ PTM</a></li>
         <li><a href="#" onclick="showCat('tpcc')">ระบบ TPCC</a></li>
         <li><a href="#" onclick="showCat('checkpoint')">การตั้งจุดตรวจ</a></li>
-        <li><a href="#" onclick="showCat('exam')">คลังข้อสอบ</a></li>
+        <li><a href="#" onclick="showCat('cat_1793758863209')">คลังข้อสอบ</a></li>
+        <li><a href="#" onclick="showQuiz()">📝 แบบทดสอบความรู้</a></li>
+        <li style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12)">
+          <a href="https://pinai-fine.police.go.th/portal/landing" target="_blank" rel="noopener"
+             style="display:inline-flex;align-items:center;gap:6px;background:rgba(230,74,25,0.2);border:1px solid rgba(230,74,25,0.4);padding:6px 12px;border-radius:8px;font-weight:700;color:#FF8A65">
+            🤖 คู่หูจราจร AI
+          </a>
+        </li>
       </ul>
     </div>
     <div class="footer-col">
@@ -1076,6 +1523,11 @@
         <li><a href="#" onclick="showCat('prs')">อบถ.ตร. (PRS)</a></li>
         <li><a href="#" onclick="showCat('points')">ระบบตัดคะแนน</a></li>
         <li><a href="#" onclick="showCat('finance')">ระเบียบการเงิน</a></li>
+        <li style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.15)">
+          <a href="suggestions.html" style="display:inline-flex;align-items:center;gap:6px;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.35);padding:6px 12px;border-radius:8px;font-weight:700;color:var(--gold)">
+            📬 เสนอแนะ / แจ้งปัญหา
+          </a>
+        </li>
       </ul>
     </div>
   </div>
@@ -1103,11 +1555,22 @@
 </div>
 
 <script src="data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/algoliasearch@5.61.0/dist/algoliasearch.umd.min.js"></script>
 <script>
 // ======== STATE ========
 let currentData = loadData();
 let currentCatId = null;
 let spotlightCats = [];
+let _firebaseReady = false;
+
+// ======== ALGOLIA ========
+const _ALGOLIA_APP_ID    = 'XSYL79QXTZ';
+const _ALGOLIA_SEARCH_KEY = '1c846e1625d1b7e18f1fce0f088449d8';
+const _ALGOLIA_INDEX     = 'traffic_docs';
+let _algoliaClient = null;
+try {
+  _algoliaClient = algoliasearch.algoliasearch(_ALGOLIA_APP_ID, _ALGOLIA_SEARCH_KEY);
+} catch(e) { _algoliaClient = null; }
 
 // ======== INIT ========
 document.addEventListener('DOMContentLoaded', () => {
@@ -1115,6 +1578,7 @@ document.addEventListener('DOMContentLoaded', () => {
   buildQuickGrid();
   updateStats();
   buildRecent();
+  renderBookmarks();
 });
 
 function updateStats() {
@@ -1123,9 +1587,12 @@ function updateStats() {
   currentData.forEach(c => {
     c.sections.forEach(s => { secs++; docs += s.docs.length; });
   });
-  document.getElementById('statCat').textContent = cats;
-  document.getElementById('statDoc').textContent = docs;
-  document.getElementById('statSec').textContent = secs;
+  // แสดงตัวเลขเฉพาะเมื่อ Firebase โหลดแล้ว เพื่อป้องกันตัวเลขกระโดดจาก static data → Firestore
+  if (_firebaseReady) {
+    document.getElementById('statCat').textContent = cats;
+    document.getElementById('statDoc').textContent = docs;
+    document.getElementById('statSec').textContent = secs;
+  }
   // อัปเดตข้อความจาก SITE_CONFIG
   const creditText = 'จัดทำโดย ' + SITE_CONFIG.unit + ' และ คณะ';
   const heroBadge = document.getElementById('heroBadge');
@@ -1141,6 +1608,20 @@ function buildNav() {
   const homeBtn = nav.querySelector('#nav-home');
   nav.innerHTML = '';
   nav.appendChild(homeBtn);
+  // Quiz button (always present)
+  const quizBtn = document.createElement('div');
+  quizBtn.className = 'nav-item';
+  quizBtn.id = 'nav-quiz';
+  quizBtn.textContent = '📝 แบบทดสอบ';
+  quizBtn.onclick = () => showQuiz();
+  nav.appendChild(quizBtn);
+  // Law Library button
+  const lawBtn = document.createElement('div');
+  lawBtn.className = 'nav-item';
+  lawBtn.id = 'nav-law';
+  lawBtn.textContent = '⚖️ กฎหมาย';
+  lawBtn.onclick = () => showLaw();
+  nav.appendChild(lawBtn);
   currentData.forEach(cat => {
     const el = document.createElement('div');
     el.className = 'nav-item';
@@ -1168,7 +1649,7 @@ function buildQuickGrid() {
       ${isSpotlight ? '<div class="spotlight-badge">🔥 เด่น</div>' : ''}
       <div class="icon">${cat.icon}</div>
       <div class="title">${cat.title}</div>
-      <div class="desc">${cat.description.substring(0,60)}${cat.description.length>60?'...':''}</div>
+      <div class="desc">${(cat.description||'').substring(0,60)}${(cat.description||'').length>60?'...':''}</div>
       <div style="margin-top:10px;font-size:12px;color:${cat.color};font-weight:700">${docCount} เอกสาร</div>
     `;
     card.onclick = () => showCat(cat.id);
@@ -1181,6 +1662,8 @@ function showHome() {
   document.getElementById('home-area').style.display = 'block';
   document.getElementById('content-area').style.display = 'none';
   document.getElementById('search-area').style.display = 'none';
+  document.getElementById('quiz-area').style.display = 'none';
+  document.getElementById('law-area').style.display = 'none';
   document.getElementById('heroSection').style.display = 'block';
   setActiveNav('nav-home');
   currentCatId = null;
@@ -1198,6 +1681,8 @@ function showCat(catId) {
   document.getElementById('home-area').style.display = 'none';
   document.getElementById('content-area').style.display = 'block';
   document.getElementById('search-area').style.display = 'none';
+  document.getElementById('quiz-area').style.display = 'none';
+  document.getElementById('law-area').style.display = 'none';
   document.getElementById('heroSection').style.display = 'none';
 
   setActiveNav('nav-' + catId);
@@ -1287,11 +1772,20 @@ function renderDocList(docs, catId, si) {
         </div>
         ${!doc.url ? '<span class="no-link">⏳ กำลังดำเนินการอัปโหลดเอกสาร</span>' : ''}
         ${doc.url ? '<span class="doc-badge">📥 ดาวน์โหลด / ดูเอกสาร</span>' : ''}
+        ${doc.url ? `
+        <div class="doc-item-actions">
+          <button class="bm-btn ${isBookmarked(catId,si,di)?'active':''}" title="บันทึกในรายการโปรด"
+            onclick="event.stopPropagation();toggleBookmark(this,'${catId}','${si}','${di}','${doc.title.replace(/'/g,"\\'")}','${doc.url}')">
+            ${isBookmarked(catId,si,di)?'⭐':'☆'}
+          </button>
+          <button class="line-btn" title="แชร์ผ่าน LINE" onclick="event.stopPropagation();shareToLine('${doc.title.replace(/'/g,"\\'")}','${doc.url}')">
+            <svg width="16" height="16" viewBox="0 0 36 36" fill="currentColor"><path d="M18 2C9.163 2 2 8.11 2 15.611c0 4.642 2.916 8.726 7.355 11.14-.323 1.207-1.047 3.912-1.2 4.527-.187.76.278.75.583.546.24-.16 3.814-2.59 5.364-3.643.6.084 1.217.128 1.898.128C25.837 28.309 34 22.198 34 14.697 34 7.195 26.837 1.084 18 2z"/></svg>
+          </button>
+          <button class="copy-link-btn" title="คัดลอกลิงก์" onclick="event.stopPropagation();copyLink(this,'${doc.url}')">
+            <span class="copy-icon">🔗</span>
+          </button>
+        </div>` : ''}
       </div>
-      ${doc.url ? `
-      <button class="copy-link-btn" title="คัดลอกลิงก์" onclick="event.stopPropagation();copyLink(this,'${doc.url}')">
-        <span class="copy-icon">🔗</span>
-      </button>` : ''}
     </div>
   `).join('');
 }
@@ -1330,7 +1824,36 @@ function openDoc(catId, si, di) {
   if (!cat) return;
   const doc = cat.sections[si].docs[di];
   if (!doc.url) return;
+  trackDocView(doc.title, doc.url, cat.title);
   openPdfModal(doc.title, doc.url);
+}
+
+function countTotalDocs(data) {
+  if (!data) return 0;
+  return data.reduce((sum, c) => sum + c.sections.reduce((s2, sec) => s2 + sec.docs.length, 0), 0);
+}
+
+function showNewDocBanner(count) {
+  const banner = document.getElementById('newDocBanner');
+  const text = document.getElementById('newDocBannerText');
+  if (!banner) return;
+  text.textContent = `มีเอกสารใหม่ ${count} รายการ — กดเพื่อดู`;
+  banner.classList.add('show');
+  setTimeout(() => banner.classList.remove('show'), 8000);
+}
+
+function trackDocView(title, url, catTitle) {
+  try {
+    const key = 'tfpd_doc_views';
+    const data = JSON.parse(localStorage.getItem(key) || '{}');
+    const id = url;
+    if (!data[id]) data[id] = { title, catTitle, count: 0, last: 0 };
+    data[id].count++;
+    data[id].last = Date.now();
+    // เก็บแค่ 100 รายการล่าสุด
+    const entries = Object.entries(data).sort((a,b) => b[1].last - a[1].last).slice(0, 100);
+    localStorage.setItem(key, JSON.stringify(Object.fromEntries(entries)));
+  } catch {}
 }
 
 function openPdfModal(title, url) {
@@ -1368,6 +1891,14 @@ function closePdfModal() {
   modal.classList.remove('open');
   frame.src = '';
   document.body.style.overflow = '';
+}
+
+function printCurrentPdf() {
+  const url = document.getElementById('pdfModalOpenLink').href;
+  if (!url || url === '#') return;
+  // เปิดหน้าต่างพิมพ์ — Google Drive viewer รองรับ print dialog
+  const win = window.open(url, '_blank');
+  if (win) win.addEventListener('load', () => { win.focus(); win.print(); });
 }
 
 // กด Escape ปิด modal
@@ -1444,6 +1975,91 @@ function buildRecent() {
   if (upd) upd.textContent = `อัปเดต ${new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})}`;
 }
 
+// ======== LINE SHARE ========
+function shareToLine(title, url) {
+  const text = encodeURIComponent('📄 ' + title + '\n' + url);
+  window.open('https://line.me/R/msg/text/?' + text, '_blank');
+}
+
+// ======== BOOKMARKS ========
+const BM_KEY = 'tfpd_bookmarks';
+function getBookmarks() {
+  try { return JSON.parse(localStorage.getItem(BM_KEY) || '[]'); } catch(e) { return []; }
+}
+function saveBookmarks(arr) {
+  try { localStorage.setItem(BM_KEY, JSON.stringify(arr)); } catch(e) {}
+}
+function bmId(catId, si, di) { return `${catId}|${si}|${di}`; }
+function isBookmarked(catId, si, di) {
+  return getBookmarks().some(b => b.id === bmId(catId, si, di));
+}
+function toggleBookmark(btn, catId, si, di, title, url) {
+  let bms = getBookmarks();
+  const id = bmId(catId, si, di);
+  const idx = bms.findIndex(b => b.id === id);
+  if (idx >= 0) {
+    bms.splice(idx, 1);
+    btn.classList.remove('active');
+    btn.textContent = '☆';
+  } else {
+    bms.unshift({ id, catId, si: parseInt(si), di: parseInt(di), title, url, savedAt: Date.now() });
+    btn.classList.add('active');
+    btn.textContent = '⭐';
+  }
+  saveBookmarks(bms);
+  renderBookmarks();
+}
+function renderBookmarks() {
+  const bms = getBookmarks();
+  const sec = document.getElementById('bmSection');
+  const list = document.getElementById('bmList');
+  if (!sec || !list) return;
+  if (bms.length === 0) {
+    sec.style.display = 'none';
+    return;
+  }
+  sec.style.display = 'block';
+  list.innerHTML = bms.map(b => `
+    <div class="doc-item">
+      <div class="doc-item-icon">⭐</div>
+      <div class="doc-item-text">
+        <div class="doc-item-title">
+          <a href="${b.url}" target="_blank" onclick="event.stopPropagation()">${b.title}</a>
+        </div>
+        <span class="doc-badge">📥 ดาวน์โหลด / ดูเอกสาร</span>
+      </div>
+      <button class="bm-btn active" title="ลบออกจากรายการโปรด"
+        onclick="removeBookmarkById('${b.id}')">⭐</button>
+      <button class="line-btn" title="แชร์ผ่าน LINE" onclick="shareToLine('${b.title.replace(/'/g,"\\'")}','${b.url}')">
+        <svg width="15" height="15" viewBox="0 0 36 36" fill="currentColor"><path d="M18 2C9.163 2 2 8.11 2 15.611c0 4.642 2.916 8.726 7.355 11.14-.323 1.207-1.047 3.912-1.2 4.527-.187.76.278.75.583.546.24-.16 3.814-2.59 5.364-3.643.6.084 1.217.128 1.898.128C25.837 28.309 34 22.198 34 14.697 34 7.195 26.837 1.084 18 2z"/></svg>
+      </button>
+      <button class="copy-link-btn" title="คัดลอกลิงก์" onclick="copyLink(this,'${b.url}')">
+        <span class="copy-icon">🔗</span>
+      </button>
+    </div>
+  `).join('');
+}
+function removeBookmarkById(id) {
+  let bms = getBookmarks().filter(b => b.id !== id);
+  saveBookmarks(bms);
+  renderBookmarks();
+  // Update star buttons in doc lists
+  document.querySelectorAll('.bm-btn.active').forEach(btn => {
+    const onclick = btn.getAttribute('onclick') || '';
+    if (onclick.includes(id.replace(/\|/g,'\\|').replace(/\|/g,'|'))) {
+      btn.classList.remove('active'); btn.textContent = '☆';
+    }
+  });
+}
+function clearAllBookmarks() {
+  if (!confirm('ลบรายการโปรดทั้งหมดใช่ไหมครับ?')) return;
+  saveBookmarks([]);
+  renderBookmarks();
+  document.querySelectorAll('.bm-btn.active').forEach(btn => {
+    btn.classList.remove('active'); btn.textContent = '☆';
+  });
+}
+
 // ======== BREADCRUMB ========
 function setBreadcrumb(cat) {
   const bc = document.getElementById('breadcrumb');
@@ -1508,7 +2124,7 @@ function handleSearch(e) {
   const clearBtn = document.getElementById('searchClearBtn');
   if (clearBtn) clearBtn.style.display = q ? 'block' : 'none';
   if (!q) { showHome(); return; }
-  _searchTimer = setTimeout(doSearch, 300);
+  _searchTimer = setTimeout(() => doSearch(), 300);
 }
 function clearSearch() {
   document.getElementById('searchInput').value = '';
@@ -1517,53 +2133,99 @@ function clearSearch() {
   showHome();
 }
 
-function doSearch() {
-  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+async function doSearch() {
+  const q = document.getElementById('searchInput').value.trim();
   if (!q) { showHome(); return; }
+  const ql = q.toLowerCase();
 
   document.getElementById('home-area').style.display = 'none';
   document.getElementById('content-area').style.display = 'none';
   document.getElementById('search-area').style.display = 'block';
+  document.getElementById('quiz-area').style.display = 'none';
+  document.getElementById('law-area').style.display = 'none';
   document.getElementById('heroSection').style.display = 'none';
 
+  const container = document.getElementById('searchResults');
+
+  // ---- Local search (primary — เร็ว, substring matching สำหรับภาษาไทย) ----
   const results = [];
   currentData.forEach(cat => {
     cat.sections.forEach(sec => {
       sec.docs.forEach(doc => {
-        if (doc.title.toLowerCase().includes(q) || sec.title.toLowerCase().includes(q) || cat.title.toLowerCase().includes(q)) {
+        if (doc.title.toLowerCase().includes(ql) || sec.title.toLowerCase().includes(ql) || cat.title.toLowerCase().includes(ql)) {
           results.push({ cat, sec, doc });
         }
       });
     });
     if (cat.faq) {
       cat.faq.forEach(f => {
-        if (f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q)) {
+        if (f.q.toLowerCase().includes(ql) || f.a.toLowerCase().includes(ql)) {
           results.push({ cat, sec: { title: 'FAQ' }, doc: { title: f.q, url: '' }, isqa: true, answer: f.a });
         }
       });
     }
   });
 
-  const highlight = t => t.replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'), m => `<mark>${m}</mark>`);
+  const highlight = t => t.replace(new RegExp(ql.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'), m => `<mark>${m}</mark>`);
   document.getElementById('searchTitle').textContent = `🔍 ผลการค้นหา "${q}" — พบ ${results.length} รายการ`;
-  const container = document.getElementById('searchResults');
 
   if (results.length === 0) {
+    // ---- Algolia fallback (typo-tolerance สำหรับภาษาอังกฤษและคำที่ตรงเป๊ะ) ----
+    if (_algoliaClient) {
+      try {
+        const { results: ar } = await _algoliaClient.search({
+          requests: [{ indexName: _ALGOLIA_INDEX, query: q, hitsPerPage: 20,
+            attributesToHighlight: ['title'], highlightPreTag: '<mark>', highlightPostTag: '</mark>' }]
+        });
+        const hits = ar[0].hits;
+        if (hits.length > 0) {
+          document.getElementById('searchTitle').textContent = `🔍 ผลการค้นหา "${q}" — พบ ${ar[0].nbHits} รายการ`;
+          container.innerHTML = hits.map(h => {
+            const catObj = currentData.find(c => c.id === h.categoryId);
+            const color = catObj?.color || '#1a3a5c';
+            return `
+            <div class="search-result-item" style="border-left-color:${color}">
+              <div class="search-result-cat">${h.categoryIcon||'📄'} ${h.categoryTitle} › ${h.sectionTitle}</div>
+              <div class="search-result-title">${h._highlightResult?.title?.value||h.title}</div>
+              <div class="search-result-actions">
+                ${h.url?`<button onclick="openPdfModal('${h.title.replace(/'/g,"\\'")}','${h.url}')" style="padding:4px 12px;background:var(--navy);color:white;border:none;border-radius:6px;font-size:12px;cursor:pointer">👁 ดูเอกสาร</button>`:''}
+                <button onclick="showCat('${h.categoryId}')" style="padding:4px 12px;background:var(--gray2);color:var(--navy);border:none;border-radius:6px;font-size:12px;cursor:pointer">📂 ไปหมวดหมู่</button>
+                ${h.url?`<button class="line-btn" title="แชร์ LINE" onclick="shareToLine('${h.title.replace(/'/g,"\\'")}','${h.url}')"><svg width="14" height="14" viewBox="0 0 36 36" fill="currentColor"><path d="M18 2C9.163 2 2 8.11 2 15.611c0 4.642 2.916 8.726 7.355 11.14-.323 1.207-1.047 3.912-1.2 4.527-.187.76.278.75.583.546.24-.16 3.814-2.59 5.364-3.643.6.084 1.217.128 1.898.128C25.837 28.309 34 22.198 34 14.697 34 7.195 26.837 1.084 18 2z"/></svg></button>`:''}
+              </div>
+            </div>`;
+          }).join('');
+          return;
+        }
+      } catch(e) {}
+    }
     container.innerHTML = `<div style="text-align:center;padding:60px;color:#999">ไม่พบผลการค้นหาสำหรับ "<strong>${q}</strong>"</div>`;
     return;
   }
 
-  container.innerHTML = results.map(r => `
+  container.innerHTML = results.map((r) => {
+    const bmActive = !r.isqa && r.doc.url ? isBookmarked(r.cat.id, r.cat.sections.indexOf(r.sec), r.sec.docs.indexOf(r.doc)) : false;
+    const si = !r.isqa ? r.cat.sections.indexOf(r.sec) : -1;
+    const di = !r.isqa ? r.sec.docs.indexOf(r.doc) : -1;
+    const excerpt = !r.isqa && r.doc.desc ? (() => {
+      const d = r.doc.desc; const lo = d.toLowerCase(); const qi = lo.indexOf(ql);
+      if (qi < 0) return d.substring(0, 100) + (d.length > 100 ? '…' : '');
+      const start = Math.max(0, qi - 30); const end = Math.min(d.length, qi + ql.length + 70);
+      return (start > 0 ? '…' : '') + highlight(d.substring(start, end)) + (end < d.length ? '…' : '');
+    })() : '';
+    return `
     <div class="search-result-item" style="border-left-color:${r.cat.color}">
       <div class="search-result-cat">${r.cat.icon} ${r.cat.title} › ${r.sec.title}</div>
       <div class="search-result-title">${highlight(r.doc.title)}</div>
-      ${r.isqa ? `<div style="color:#666;font-size:13px;margin-top:4px">${highlight(r.answer.substring(0,100))}...</div>` : ''}
-      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+      ${excerpt ? `<div class="search-result-excerpt">${excerpt}</div>` : ''}
+      ${r.isqa ? `<div class="search-result-excerpt">${highlight(r.answer.substring(0,120))}…</div>` : ''}
+      <div class="search-result-actions">
         ${r.doc.url ? `<button onclick="openPdfModal('${r.doc.title.replace(/'/g,"\\'")}','${r.doc.url}')" style="padding:4px 12px;background:var(--navy);color:white;border:none;border-radius:6px;font-size:12px;cursor:pointer">👁 ดูเอกสาร</button>` : ''}
         <button onclick="showCat('${r.cat.id}')" style="padding:4px 12px;background:var(--gray2);color:var(--navy);border:none;border-radius:6px;font-size:12px;cursor:pointer">📂 ไปหมวดหมู่</button>
+        ${r.doc.url ? `<button class="line-btn" title="แชร์ LINE" onclick="shareToLine('${r.doc.title.replace(/'/g,"\\'")}','${r.doc.url}')"><svg width="14" height="14" viewBox="0 0 36 36" fill="currentColor"><path d="M18 2C9.163 2 2 8.11 2 15.611c0 4.642 2.916 8.726 7.355 11.14-.323 1.207-1.047 3.912-1.2 4.527-.187.76.278.75.583.546.24-.16 3.814-2.59 5.364-3.643.6.084 1.217.128 1.898.128C25.837 28.309 34 22.198 34 14.697 34 7.195 26.837 1.084 18 2z"/></svg></button>` : ''}
+        ${r.doc.url && si >= 0 ? `<button class="bm-btn ${bmActive?'active':''}" title="รายการโปรด" onclick="toggleBookmark(this,'${r.cat.id}','${si}','${di}','${r.doc.title.replace(/'/g,"\\'")}','${r.doc.url}')">${bmActive?'⭐':'☆'}</button>` : ''}
       </div>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
 }
 
 // ======== ADMIN MODAL ========
@@ -1621,6 +2283,7 @@ document.getElementById('adminModal').addEventListener('click', function(e) {
       <span class="pdf-modal-title" id="pdfModalTitle">เอกสาร</span>
       <div class="pdf-modal-actions">
         <a id="pdfModalOpenLink" href="#" target="_blank" class="pdf-btn-open">↗ เปิดใหม่</a>
+        <button id="pdfPrintBtn" class="pdf-btn-open" onclick="printCurrentPdf()" style="background:#0a7c3b;color:#fff;border:none;cursor:pointer" title="พิมพ์/บันทึก PDF">🖨️ พิมพ์</button>
         <button class="pdf-btn-close" onclick="closePdfModal()">✕ ปิด</button>
       </div>
     </div>
@@ -1630,6 +2293,13 @@ document.getElementById('adminModal').addEventListener('click', function(e) {
     </div>
     <iframe id="pdfFrame" style="display:none" onload="onPdfLoaded()"></iframe>
   </div>
+</div>
+
+<!-- New Doc Notification Banner -->
+<div id="newDocBanner" onclick="document.getElementById('newDocBanner').classList.remove('show')">
+  <span>🆕</span>
+  <span id="newDocBannerText">มีเอกสารใหม่</span>
+  <button onclick="event.stopPropagation();document.getElementById('newDocBanner').classList.remove('show')">ปิด ✕</button>
 </div>
 
 <!-- Firebase: Visitor Counter + Real-time Categories -->
@@ -1646,13 +2316,22 @@ document.getElementById('adminModal').addEventListener('click', function(e) {
   });
 
   // หมวดหมู่ real-time: ทันทีที่ admin บันทึก ทุก browser จะเห็นข้อมูลใหม่
+  let _firstLoad = true;
   subscribeCategories(data => {
     if (!data || !data.length) return;
+    const prevTotal = countTotalDocs(currentData);
     currentData = data;
+    _firebaseReady = true;
     buildNav();
     buildQuickGrid();
     updateStats();
     buildRecent();
+    // แจ้งเตือนเมื่อมีเอกสารใหม่ (ไม่ใช่ครั้งแรกที่โหลด)
+    if (!_firstLoad) {
+      const newTotal = countTotalDocs(data);
+      if (newTotal > prevTotal) showNewDocBanner(newTotal - prevTotal);
+    }
+    _firstLoad = false;
   });
 
   // spotlight real-time: ทันทีที่ admin เปลี่ยน ทุก browser จะเห็นไฟกระพริบใหม่
@@ -1673,5 +2352,615 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+
+<!-- ===== FLOATING FEEDBACK BUTTON ===== -->
+<style>
+  #feedbackFloat {
+    position: fixed; bottom: 28px; right: 28px; z-index: 9000;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 12px;
+    pointer-events: none;
+  }
+  #feedbackFloat > * { pointer-events: auto; }
+  /* Popup card */
+  #feedbackPopup {
+    background: white; border-radius: 20px;
+    box-shadow: 0 12px 48px rgba(13,27,75,0.22), 0 0 0 1px rgba(13,27,75,0.06);
+    width: 300px; overflow: hidden;
+    transform: translateY(16px) scale(0.95);
+    opacity: 0; pointer-events: none;
+    transition: transform 0.28s cubic-bezier(.34,1.56,.64,1), opacity 0.22s ease;
+    transform-origin: bottom right;
+  }
+  #feedbackPopup.open {
+    transform: translateY(0) scale(1); opacity: 1; pointer-events: auto;
+  }
+  .fpop-header {
+    background: linear-gradient(135deg, #0d1b4b 0%, #1a2d6b 100%);
+    padding: 18px 20px 14px; position: relative;
+  }
+  .fpop-header-top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+  }
+  .fpop-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: rgba(201,168,76,0.18); border: 1.5px solid rgba(201,168,76,0.35);
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+  }
+  .fpop-close {
+    width: 28px; height: 28px; border-radius: 50%; border: none; cursor: pointer;
+    background: rgba(255,255,255,0.12); color: white; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; transition: background 0.2s;
+  }
+  .fpop-close:hover { background: rgba(255,255,255,0.22); }
+  .fpop-header h4 {
+    color: white; font-size: 15px; font-weight: 800; margin: 10px 0 4px;
+    font-family: 'Sarabun', Arial, sans-serif;
+  }
+  .fpop-header p {
+    color: rgba(255,255,255,0.75); font-size: 13px; line-height: 1.6;
+    font-family: 'Sarabun', Arial, sans-serif; margin: 0;
+  }
+  .fpop-body { padding: 16px 20px 20px; }
+  .fpop-tags {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+  }
+  .fpop-tag {
+    background: #f0f2fa; color: #4a4a6a; border-radius: 8px;
+    padding: 3px 10px; font-size: 12px; font-weight: 600;
+    font-family: 'Sarabun', Arial, sans-serif;
+  }
+  .fpop-cta {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: linear-gradient(135deg, #C9A84C 0%, #e8c96e 100%);
+    color: #0d1b4b; font-weight: 800; font-size: 14px; border-radius: 12px;
+    padding: 12px 20px; text-decoration: none; width: 100%;
+    font-family: 'Sarabun', Arial, sans-serif;
+    box-shadow: 0 4px 14px rgba(201,168,76,0.45);
+    transition: all 0.2s; border: none; cursor: pointer;
+  }
+  .fpop-cta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(201,168,76,0.6);
+  }
+  .fpop-note {
+    text-align: center; margin-top: 10px;
+    font-size: 11px; color: #aaa; font-family: 'Sarabun', Arial, sans-serif;
+  }
+
+  /* FAB trigger button — pill shape with text */
+  #fabTrigger {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 20px 11px 14px;
+    border-radius: 50px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, #0d1b4b 0%, #1565c0 100%);
+    color: white; font-family: 'Sarabun', Arial, sans-serif;
+    position: relative; white-space: nowrap;
+    animation: fab-float 3.5s ease-in-out infinite, fab-red-glow 1.6s ease-in-out infinite;
+    transition: transform 0.2s;
+  }
+  #fabTrigger:hover { animation: none; transform: scale(1.04); box-shadow: 0 8px 32px rgba(13,27,75,0.55), 0 0 0 3px rgba(255,65,108,0.9), 0 0 18px rgba(255,65,108,0.5); }
+
+  @keyframes fab-float {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-5px); }
+  }
+  @keyframes fab-red-glow {
+    0%, 100% {
+      box-shadow: 0 6px 28px rgba(13,27,75,0.45),
+                  0 0 0 2px rgba(255,65,108,0.75),
+                  0 0 12px rgba(255,65,108,0.3);
+    }
+    50% {
+      box-shadow: 0 8px 32px rgba(13,27,75,0.5),
+                  0 0 0 4px rgba(255,65,108,1),
+                  0 0 28px rgba(255,65,108,0.65),
+                  0 0 50px rgba(255,65,108,0.2);
+    }
+  }
+
+  .fab-icon-wrap { font-size: 38px; line-height: 1; flex-shrink: 0; }
+  .fab-text-wrap { display: flex; flex-direction: column; align-items: flex-start; }
+  .fab-text-main { font-size: 14px; font-weight: 800; line-height: 1.25; }
+  .fab-text-sub  { font-size: 11px; font-weight: 600; opacity: 0.78; margin-top: 1px; }
+
+  /* Pulsing red dot badge */
+  #fabDot {
+    position: absolute; top: -3px; right: -3px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #ff416c; border: 2.5px solid white;
+    animation: dot-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes dot-pulse {
+    0%, 100% { transform: scale(1);    box-shadow: 0 0 0 0   rgba(255,65,108,0.7); }
+    50%       { transform: scale(1.15); box-shadow: 0 0 0 5px rgba(255,65,108,0); }
+  }
+
+  #fabTrigger.active {
+    animation: none;
+    background: linear-gradient(135deg, #C9A84C 0%, #e8c96e 100%);
+    color: #0d1b4b;
+    box-shadow: 0 6px 28px rgba(201,168,76,0.45), 0 0 0 2px rgba(201,168,76,0.8);
+  }
+
+  @media (max-width: 480px) {
+    #feedbackFloat { bottom: 18px; right: 14px; }
+    #feedbackPopup { width: 272px; }
+    .fab-text-main { font-size: 13px; }
+    .fab-text-sub  { font-size: 10.5px; }
+    .fab-icon-wrap { font-size: 32px; }
+  }
+</style>
+
+<div id="feedbackFloat">
+  <div id="feedbackPopup">
+    <div class="fpop-header">
+      <div class="fpop-header-top">
+        <div class="fpop-icon">📬</div>
+        <button class="fpop-close" onclick="closeFeedbackPop()" title="ปิด">✕</button>
+      </div>
+      <h4>มีปัญหาหรือข้อเสนอแนะ?</h4>
+      <p>แจ้งตรงถึง ศจร.ตร. เพื่อพัฒนางานจราจรทั่วประเทศ</p>
+    </div>
+    <div class="fpop-body">
+      <div class="fpop-tags">
+        <span class="fpop-tag">🛠️ เครื่องมืออุปกรณ์</span>
+        <span class="fpop-tag">⚖️ กฎหมาย</span>
+        <span class="fpop-tag">💰 สวัสดิการ</span>
+        <span class="fpop-tag">💻 ระบบ IT</span>
+      </div>
+      <a href="suggestions.html" class="fpop-cta">
+        ✍️ ส่งข้อเสนอแนะ →
+      </a>
+      <p class="fpop-note">🔒 ข้อมูลเป็นความลับ</p>
+    </div>
+  </div>
+  <button id="fabTrigger" onclick="toggleFeedbackPop()" title="เสนอแนะ / แจ้งปัญหา">
+    <div id="fabDot"></div>
+    <span class="fab-icon-wrap">📬</span>
+    <span class="fab-text-wrap">
+      <span class="fab-text-main">ปัญหา/ข้อเสนอแนะ</span>
+      <span class="fab-text-sub">(เฉพาะ จนท.ตำรวจ)</span>
+    </span>
+  </button>
+</div>
+<script>
+// ======== QUIZ MODULE ========
+(function() {
+
+  const SECTIONS = [
+    { id: 'all',   label: 'ทำทั้งหมด',                  icon: '📋', color: '#1565C0' },
+    { id: 'sec1',  label: 'กฎจราจรพื้นฐาน',              icon: '🚦', color: '#0277BD' },
+    { id: 'sec2',  label: 'ป้ายจราจร',                   icon: '🔵', color: '#00695C' },
+    { id: 'sec3',  label: 'เครื่องหมายบนพื้นทาง',        icon: '🛣️', color: '#4527A0' },
+    { id: 'sec4',  label: 'สัญญาณจราจร',                 icon: '🚥', color: '#AD1457' },
+    { id: 'sec5',  label: 'สิทธิการใช้ทาง',              icon: '⚖️', color: '#6A1B9A' },
+    { id: 'sec6',  label: 'ใบอนุญาตขับรถ',               icon: '🪪', color: '#283593' },
+    { id: 'sec7',  label: 'ความเร็วและระยะห่าง',         icon: '🏎️', color: '#1B5E20' },
+    { id: 'sec8',  label: 'สัญญาณไฟและแตร',              icon: '📢', color: '#E65100' },
+    { id: 'sec9',  label: 'กฎหมายที่เกี่ยวข้อง',         icon: '📜', color: '#BF360C' },
+    { id: 'sec10', label: 'โทษและค่าปรับ',               icon: '⚠️', color: '#827717' },
+    { id: 'sec11', label: 'ระเบียบปฏิบัติตำรวจ',        icon: '👮', color: '#004D40' },
+    { id: 'sec12', label: 'เบ็ดเตล็ด',                  icon: '🗂️', color: '#37474F' },
+  ];
+
+  let allQuestions = null;   // loaded once
+  let quizState = null;      // active quiz
+
+  /* ----- Public entry point ----- */
+  window.showQuiz = function() {
+    document.getElementById('home-area').style.display = 'none';
+    document.getElementById('content-area').style.display = 'none';
+    document.getElementById('search-area').style.display = 'none';
+    document.getElementById('quiz-area').style.display = 'block';
+    document.getElementById('heroSection').style.display = 'none';
+    setActiveNav('nav-quiz');
+    quizState = null;
+    if (allQuestions) {
+      renderSectionPicker();
+    } else {
+      renderLoading('กำลังโหลดข้อสอบ…');
+      loadQuestions().then(() => renderSectionPicker()).catch(err => renderError(err));
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  /* ----- Load questions from static JSON ----- */
+  async function loadQuestions() {
+    const resp = await fetch('/scripts/quiz_questions.json');
+    if (!resp.ok) throw new Error('โหลดข้อสอบไม่สำเร็จ (' + resp.status + ')');
+    allQuestions = await resp.json();
+  }
+
+  /* ----- Render helpers ----- */
+  function renderLoading(msg) {
+    document.getElementById('quizContent').innerHTML =
+      `<div class="quiz-loading"><div class="spinner"></div>${msg}</div>`;
+  }
+
+  function renderError(err) {
+    document.getElementById('quizContent').innerHTML =
+      `<div style="text-align:center;padding:48px 0;color:var(--text2)">
+        ❌ ${err.message || err}
+        <br><br><button class="quiz-btn-primary" onclick="window.showQuiz()">ลองใหม่</button>
+       </div>`;
+  }
+
+  function renderSectionPicker() {
+    const counts = {};
+    allQuestions.forEach(q => { counts[q.section] = (counts[q.section] || 0) + 1; });
+    const totalQ = allQuestions.length;
+
+    let cards = SECTIONS.map(s => {
+      const n = s.id === 'all' ? totalQ : (counts[parseInt(s.id.replace('sec',''))] || 0);
+      if (n === 0 && s.id !== 'all') return '';
+      return `<div class="quiz-sec-card" onclick="quizStart('${s.id}')" style="border-color:${s.color}22">
+        <div class="sec-icon">${s.icon}</div>
+        <div class="sec-info">
+          <div class="sec-title">${s.label}</div>
+          <div class="sec-count">${n} ข้อ</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('quizAreaTitle').textContent = '📝 แบบทดสอบความรู้';
+    document.getElementById('quizContent').innerHTML =
+      `<div style="margin-bottom:16px;color:var(--text2);font-size:14px">เลือกหมวดหมู่ที่ต้องการทดสอบ หรือทำทั้งหมด</div>
+       <div class="quiz-section-grid">${cards}</div>`;
+  }
+
+  window.quizStart = function(secId) {
+    let pool = secId === 'all'
+      ? [...allQuestions]
+      : allQuestions.filter(q => q.section === parseInt(secId.replace('sec', '')));
+
+    // shuffle
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    quizState = { pool, idx: 0, score: 0, answered: false };
+    renderQuestion();
+  };
+
+  function renderQuestion() {
+    const { pool, idx } = quizState;
+    const q = pool[idx];
+    const pct = Math.round((idx / pool.length) * 100);
+    const letters = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+    const choicesHTML = q.choices.map((c, i) =>
+      `<button class="quiz-choice-btn" id="qchoice${i}" onclick="quizAnswer(${i})">
+         <span class="choice-letter">${letters[i]}</span>
+         <span>${c}</span>
+       </button>`
+    ).join('');
+
+    document.getElementById('quizAreaTitle').textContent = '📝 แบบทดสอบ';
+    document.getElementById('quizContent').innerHTML = `
+      <div class="quiz-progress-label">ข้อ ${idx + 1} / ${pool.length}</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" style="width:${pct}%"></div></div>
+      <div class="quiz-question-card">
+        <div class="q-no">ข้อที่ ${idx + 1}</div>
+        <div class="q-text">${q.question}</div>
+      </div>
+      <div class="quiz-choices">${choicesHTML}</div>
+      <div id="quizFeedback"></div>
+      <div class="quiz-nav-row">
+        <button class="quiz-btn-secondary" onclick="quizAbort()">⬅ เลือกหมวดใหม่</button>
+        <button class="quiz-btn-primary" id="quizNextBtn" style="display:none" onclick="quizNext()">
+          ${idx + 1 < pool.length ? 'ข้อถัดไป →' : 'ดูผลคะแนน'}
+        </button>
+      </div>`;
+  }
+
+  window.quizAnswer = function(chosen) {
+    if (quizState.answered) return;
+    quizState.answered = true;
+    const q = quizState.pool[quizState.idx];
+    const correct = q.answer;
+    const isRight = chosen === correct;
+    if (isRight) quizState.score++;
+
+    // highlight buttons
+    document.querySelectorAll('.quiz-choice-btn').forEach((btn, i) => {
+      btn.disabled = true;
+      if (i === correct) btn.classList.add('correct');
+      else if (i === chosen && !isRight) btn.classList.add('wrong');
+    });
+
+    const letters = ['ก.', 'ข.', 'ค.', 'ง.'];
+    const fb = document.getElementById('quizFeedback');
+    if (isRight) {
+      fb.innerHTML = `<div class="quiz-feedback correct">✅ ถูกต้อง! คำตอบที่ถูกคือ ${letters[correct]} ${q.choices[correct]}</div>`;
+    } else {
+      fb.innerHTML = `<div class="quiz-feedback wrong">❌ ไม่ถูกต้อง — คำตอบที่ถูกคือ ${letters[correct]} ${q.choices[correct]}</div>`;
+    }
+    document.getElementById('quizNextBtn').style.display = '';
+  };
+
+  window.quizNext = function() {
+    quizState.idx++;
+    quizState.answered = false;
+    if (quizState.idx >= quizState.pool.length) {
+      renderScore();
+    } else {
+      renderQuestion();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.quizAbort = function() {
+    quizState = null;
+    renderSectionPicker();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  function renderScore() {
+    const { score, pool } = quizState;
+    const total = pool.length;
+    const pct = Math.round((score / total) * 100);
+    const pass = pct >= 80;
+
+    document.getElementById('quizAreaTitle').textContent = '📝 ผลการทดสอบ';
+    document.getElementById('quizContent').innerHTML = `
+      <div class="quiz-score-card">
+        <div class="quiz-score-circle ${pass ? 'pass' : 'fail'}">${pct}%</div>
+        <h3>${pass ? '🎉 ผ่านการทดสอบ!' : '😕 ไม่ผ่าน'}</h3>
+        <div class="score-desc">
+          ตอบถูก <strong>${score}</strong> จาก <strong>${total}</strong> ข้อ
+          (${pct}%) ${pass ? '— ระดับ: ผ่าน (≥80%)' : '— ต้องการ 80% ขึ้นไปเพื่อผ่าน'}
+        </div>
+        <div class="quiz-score-actions">
+          <button class="quiz-btn-primary" onclick="quizAbort()">📋 เลือกหมวดใหม่</button>
+          <button class="quiz-btn-secondary" onclick="showHome()">🏠 กลับหน้าหลัก</button>
+        </div>
+      </div>`;
+  }
+
+})();
+</script>
+
+<script>
+(function() {
+  const popup = document.getElementById('feedbackPopup');
+  const btn   = document.getElementById('fabTrigger');
+  const dot   = document.getElementById('fabDot');
+  let isOpen  = false;
+  let autoShown = false;
+
+  window.toggleFeedbackPop = function() {
+    isOpen = !isOpen;
+    popup.classList.toggle('open', isOpen);
+    btn.classList.toggle('active', isOpen);
+    if (isOpen) dot.style.display = 'none';
+    else { setTimeout(() => { dot.style.display = ''; }, 600); }
+  };
+  window.closeFeedbackPop = function() {
+    isOpen = false;
+    popup.classList.remove('open');
+    btn.classList.remove('active');
+    setTimeout(() => { dot.style.display = ''; }, 600);
+    try { sessionStorage.setItem('fabClosed', '1'); } catch(e) {}
+  };
+
+})();
+</script>
+
+<!-- ============= LAW LIBRARY SCRIPT ============= -->
+<script>
+(function() {
+  'use strict';
+
+  const LAW_INDEX = [
+    {
+      id: 'traffic_act_2522',
+      name: 'พระราชบัญญัติจราจรทางบก พ.ศ. 2522',
+      short: 'พ.ร.บ.จราจรทางบก',
+      icon: '🚗',
+      sections: 163,
+      available: 11,
+      note: 'มาตรา 1–10 พร้อมใช้งาน · อยู่ระหว่างเพิ่มเนื้อหา',
+      tags: ['จราจร', 'ขับขี่', 'บทลงโทษ'],
+    },
+  ];
+
+  let lawCache = {};
+  let currentLawId = null;
+
+  window.showLaw = function() {
+    document.getElementById('home-area').style.display = 'none';
+    document.getElementById('content-area').style.display = 'none';
+    document.getElementById('search-area').style.display = 'none';
+    document.getElementById('quiz-area').style.display = 'none';
+    document.getElementById('law-area').style.display = 'block';
+    document.getElementById('heroSection').style.display = 'none';
+    setActiveNav('nav-law');
+    showLawList();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.showLawList = function() {
+    document.getElementById('law-list-view').style.display = 'block';
+    document.getElementById('law-detail-view').style.display = 'none';
+    renderLawCards(LAW_INDEX);
+  };
+
+  function renderLawCards(list) {
+    const el = document.getElementById('lawCards');
+    if (!list.length) {
+      el.innerHTML = '<p style="color:var(--text2);text-align:center;padding:32px">ไม่พบกฎหมายที่ค้นหา</p>';
+      return;
+    }
+    el.innerHTML = list.map(law => `
+      <div class="law-card" onclick="openLaw('${law.id}')">
+        <div class="law-card-icon">${law.icon}</div>
+        <div class="law-card-body">
+          <div class="law-card-name">${law.name}</div>
+          <div class="law-card-meta">
+            <span class="law-card-badge">${law.sections} มาตรา</span>
+            <span>${law.tags.join(' · ')}</span>
+          </div>
+          <div class="law-card-note">${law.note}</div>
+        </div>
+        <div class="law-card-arr">›</div>
+      </div>
+    `).join('');
+  }
+
+  window.filterLawList = function(q) {
+    if (!q) { renderLawCards(LAW_INDEX); return; }
+    const ql = q.toLowerCase();
+    renderLawCards(LAW_INDEX.filter(l =>
+      l.name.toLowerCase().includes(ql) ||
+      l.tags.some(t => t.toLowerCase().includes(ql))
+    ));
+  };
+
+  window.openLaw = async function(lawId) {
+    currentLawId = lawId;
+    document.getElementById('law-list-view').style.display = 'none';
+    document.getElementById('law-detail-view').style.display = 'block';
+
+    const meta = LAW_INDEX.find(l => l.id === lawId);
+    document.getElementById('lawDetailTitle').textContent = '⚖️ ' + (meta ? meta.short : lawId);
+    document.getElementById('lawDetailContent').innerHTML = '<p style="color:var(--text2);padding:40px;text-align:center">⏳ กำลังโหลด...</p>';
+
+    if (!lawCache[lawId]) {
+      try {
+        const r = await fetch('scripts/laws/' + lawId + '.json');
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        lawCache[lawId] = await r.json();
+      } catch(e) {
+        document.getElementById('lawDetailContent').innerHTML =
+          '<p style="color:#e53935;padding:40px;text-align:center">❌ โหลดข้อมูลไม่ได้: ' + e.message + '</p>';
+        return;
+      }
+    }
+    renderLawDetail(lawCache[lawId]);
+  };
+
+  function renderLawDetail(law) {
+    document.getElementById('lawDetailTitle').textContent = '⚖️ ' + law.short_name;
+
+    const contentSections = law.sections.filter(s => s.has_content);
+    const totalSections = law.sections.length;
+
+    // Group sections by laksana
+    const groups = {};
+    law.sections.forEach(s => {
+      const g = s.laksana || 'ทั่วไป';
+      if (!groups[g]) groups[g] = { items: [], subgroups: {} };
+      const sub = s.mawad || '';
+      if (sub) {
+        if (!groups[g].subgroups[sub]) groups[g].subgroups[sub] = [];
+        groups[g].subgroups[sub].push(s);
+      } else {
+        groups[g].items.push(s);
+      }
+    });
+
+    // Build TOC from groups
+    const tocHtml = Object.keys(groups).map((g, i) =>
+      `<div class="law-toc-item" onclick="document.getElementById('law-g-${i}').scrollIntoView({behavior:'smooth'})">${g.length > 20 ? g.substring(0,20)+'…' : g}</div>`
+    ).join('');
+
+    // Build sections HTML
+    let sectionsHtml = '';
+    Object.keys(groups).forEach((gName, gi) => {
+      sectionsHtml += `<div class="law-section-group" id="law-g-${gi}">
+        <div class="law-section-group-title">${gName}</div>`;
+      const g = groups[gName];
+      g.items.forEach(s => sectionsHtml += renderSection(s));
+      Object.keys(g.subgroups).forEach(sub => {
+        sectionsHtml += `<div class="law-section-subgroup-title">${sub}</div>`;
+        g.subgroups[sub].forEach(s => sectionsHtml += renderSection(s));
+      });
+      sectionsHtml += '</div>';
+    });
+
+    document.getElementById('lawDetailContent').innerHTML = `
+      <div class="law-detail-header">
+        <div>
+          <div class="law-detail-title">${law.name}</div>
+          <div class="law-detail-meta">
+            <span>📚 ${totalSections} มาตรา</span>
+            <span style="color:var(--blue)">✅ ${contentSections.length} มาตรามีเนื้อหา</span>
+            <a class="law-source-link" href="${law.source_url}" target="_blank" rel="noopener">แหล่งที่มา: ${law.source}</a>
+          </div>
+          <div class="law-progress">
+            <progress value="${contentSections.length}" max="${totalSections}" style="width:200px;height:6px;accent-color:var(--navy)"></progress>
+            ${Math.round(contentSections.length/totalSections*100)}% ครบถ้วน
+          </div>
+        </div>
+      </div>
+      <div class="law-toc">
+        <h4>สารบัญ</h4>
+        <div class="law-toc-items">${tocHtml}</div>
+      </div>
+      <div class="law-section-search">
+        <input type="text" placeholder="ค้นหาในกฎหมายนี้ เช่น มาตรา หรือคำสำคัญ..."
+          oninput="searchInLaw(this.value, '${law.id}')">
+      </div>
+      <div id="lawSections">${sectionsHtml}</div>
+    `;
+  }
+
+  function renderSection(s) {
+    if (s.has_content) {
+      return `<div class="law-section-item has-content" id="law-sec-${s.section}">
+        <div class="law-section-num">มาตรา ${s.section_thai || s.section}</div>
+        <div class="law-section-text">${escHtml(s.text)}</div>
+      </div>`;
+    } else {
+      return `<div class="law-section-item no-content" id="law-sec-${s.section}">
+        <div class="law-section-num">มาตรา ${s.section}</div>
+        <div class="law-section-empty">อยู่ระหว่างเพิ่มเนื้อหา</div>
+      </div>`;
+    }
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  window.searchInLaw = function(q, lawId) {
+    const law = lawCache[lawId];
+    if (!law) return;
+    const container = document.getElementById('lawSections');
+    if (!q.trim()) {
+      // restore full view
+      openLaw(lawId);
+      return;
+    }
+    const ql = q.toLowerCase();
+    const matched = law.sections.filter(s =>
+      s.has_content && (
+        s.text.toLowerCase().includes(ql) ||
+        String(s.section).includes(ql) ||
+        (s.section_thai || '').includes(q)
+      )
+    );
+    if (!matched.length) {
+      container.innerHTML = '<p style="color:var(--text2);text-align:center;padding:32px">ไม่พบในกฎหมายนี้</p>';
+      return;
+    }
+    container.innerHTML = matched.map(s => {
+      const highlighted = escHtml(s.text).replace(
+        new RegExp(escHtml(q), 'gi'),
+        m => `<mark class="law-highlight">${m}</mark>`
+      );
+      return `<div class="law-section-item has-content">
+        <div class="law-section-num">มาตรา ${s.section_thai || s.section}
+          <span style="font-weight:400;color:var(--text2);font-size:12px"> — ${s.laksana}</span>
+        </div>
+        <div class="law-section-text">${highlighted}</div>
+      </div>`;
+    }).join('');
+  };
+
+})();
+</script>
+
+
 </body>
 </html>
