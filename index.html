@@ -793,6 +793,58 @@
     );
   }
 
+  /* CARD: law-spotlight — สีม่วง สำหรับการ์ดคลังกฎหมาย */
+  .quick-card.law-spotlight {
+    animation: law-glow-pulse 2.4s ease-in-out infinite;
+    border-color: rgba(149,76,233,0.5) !important;
+  }
+  @keyframes law-glow-pulse {
+    0%, 100% {
+      box-shadow: var(--shadow),
+                  0 0 0 2px rgba(149,76,233,0.3),
+                  0 0 14px rgba(149,76,233,0.15);
+    }
+    50% {
+      box-shadow: 0 8px 32px rgba(149,76,233,0.3),
+                  0 0 0 3px rgba(149,76,233,0.65),
+                  0 0 28px rgba(149,76,233,0.25);
+    }
+  }
+  .quick-card.law-spotlight::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -80%;
+    width: 55%; height: 100%;
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      rgba(220,180,255,0.22) 50%,
+      transparent 100%
+    );
+    animation: shimmer-sweep 2.6s ease-in-out infinite;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+  .quick-card.law-spotlight .law-badge {
+    position: absolute;
+    top: 10px; right: 10px;
+    background: linear-gradient(135deg, #9C27B0 0%, #6A1B9A 100%);
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 9px 3px 7px;
+    border-radius: 12px;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(149,76,233,0.55);
+    z-index: 2;
+    animation: law-badge-breathe 1.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes law-badge-breathe {
+    0%, 100% { transform: scale(1);    box-shadow: 0 2px 8px  rgba(149,76,233,0.5); }
+    50%       { transform: scale(1.06); box-shadow: 0 3px 14px rgba(149,76,233,0.8); }
+  }
+
   /* CARD: badge 🔥 เด่น */
   .spotlight-badge {
     position: absolute;
@@ -1656,13 +1708,14 @@ function buildQuickGrid() {
 
   // การ์ดคลังกฎหมาย (special — ไม่ใช่ Firestore category)
   const lawCard = document.createElement('div');
-  lawCard.className = 'quick-card';
-  lawCard.style.setProperty('--card-color', '#1565C0');
+  lawCard.className = 'quick-card law-spotlight';
+  lawCard.style.setProperty('--card-color', '#6A1B9A');
   lawCard.innerHTML = `
+    <div class="law-badge">⚡ ใหม่</div>
     <div class="icon">⚖️</div>
     <div class="title">คลังกฎหมาย</div>
     <div class="desc">พ.ร.บ.จราจรทางบก กฎหมาย ระเบียบ และข้อบังคับที่เกี่ยวข้อง</div>
-    <div style="margin-top:10px;font-size:12px;color:#1565C0;font-weight:700">ค้นหาและอ่านกฎหมาย</div>
+    <div style="margin-top:10px;font-size:12px;color:#CE93D8;font-weight:700">ค้นหาและอ่านกฎหมาย</div>
   `;
   lawCard.onclick = () => showLaw();
   grid.appendChild(lawCard);
