@@ -17,6 +17,32 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  library-ai:
+    image: library-ai:latest
+    container_name: library-ai
+    restart: unless-stopped
+    expose:
+      - "8000"
+    networks:
+      - proxy-net
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - RATE_LIMIT=${AI_RATE_LIMIT:-50}
+    volumes:
+      - library-ai-data:/app/data
+    mem_limit: 256m
+    cpus: "0.5"
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  library-ai-data:
+
 networks:
   proxy-net:
     external: true

@@ -1,43 +1,36 @@
 // ============================================================
-//  visitor-counter.js  —  นับและแสดงจำนวนผู้เข้าชมเว็บ
+//  visitor-counter.js  —  นับผู้เข้าชมผ่าน server-side API
+//  ไม่พึ่ง Firebase — ใช้ /api/visit บน library-ai container
 // ============================================================
-import { db } from "./firebase-config.js";
-import {
-  doc, getDoc, setDoc, updateDoc, increment, onSnapshot
-} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-const COUNTER_DOC = doc(db, "visitors", "counter");
-const SESSION_KEY = "traffic_visited";
+const VISIT_CACHE_KEY = "traffic_visitor_count";
+const VISIT_TS_KEY    = "traffic_last_visit_ts";
+const VISIT_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 ชั่วโมง
 
-// เพิ่มจำนวนผู้เข้าชม (นับ 1 ครั้งต่อ session)
+// บันทึก 1 visit ต่อ browser ต่อ 24 ชั่วโมง → คืน total
 export async function trackVisit() {
-  if (sessionStorage.getItem(SESSION_KEY)) return; // นับแล้วใน session นี้
-  sessionStorage.setItem(SESSION_KEY, "1");
+  const last = parseInt(localStorage.getItem(VISIT_TS_KEY) || "0", 10);
+  if (Date.now() - last < VISIT_WINDOW_MS) return; // นับแล้วใน 24h
   try {
-    const snap = await getDoc(COUNTER_DOC);
-    if (snap.exists()) {
-      await updateDoc(COUNTER_DOC, { total: increment(1), lastUpdated: new Date() });
-    } else {
-      await setDoc(COUNTER_DOC, { total: 1, lastUpdated: new Date() });
+    const r = await fetch("/api/visit", { method: "POST" });
+    if (r.ok) {
+      const { total } = await r.json();
+      localStorage.setItem(VISIT_TS_KEY, Date.now().toString());
+      if (total > 0) localStorage.setItem(VISIT_CACHE_KEY, total.toString());
     }
-  } catch (e) {
-    console.warn("visitor-counter: ไม่สามารถบันทึกได้", e);
-  }
+  } catch (_) {}
 }
 
-// อ่านจำนวนผู้เข้าชมปัจจุบัน (one-time)
-export async function getVisitorCount() {
+// อ่านยอดผู้เข้าชม — แสดง cache ก่อน แล้วดึงจาก server
+export async function getVisitorCount(callback) {
+  const cached = localStorage.getItem(VISIT_CACHE_KEY);
+  if (cached) callback(parseInt(cached, 10));
   try {
-    const snap = await getDoc(COUNTER_DOC);
-    return snap.exists() ? snap.data().total : 0;
-  } catch (e) {
-    return 0;
-  }
-}
-
-// subscribe realtime — เรียก callback ทุกครั้งที่ค่าเปลี่ยน
-export function subscribeVisitorCount(callback) {
-  return onSnapshot(COUNTER_DOC, (snap) => {
-    callback(snap.exists() ? snap.data().total : 0);
-  });
+    const r = await fetch("/api/visit");
+    if (r.ok) {
+      const { total } = await r.json();
+      localStorage.setItem(VISIT_CACHE_KEY, total.toString());
+      callback(total);
+    }
+  } catch (_) {}
 }

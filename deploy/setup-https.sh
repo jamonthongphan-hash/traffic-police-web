@@ -15,7 +15,7 @@ DOMAIN="library.tfpd.go.th"
 SERVER_IP="103.154.95.51"
 
 echo "🔍 ตรวจ DNS..."
-RESOLVED=$(getent hosts $DOMAIN 2>/dev/null | awk '{print $1}' | head -1 || true)
+RESOLVED=$(dig +short $DOMAIN A 2>/dev/null | head -1 || host -t A $DOMAIN 2>/dev/null | awk '/has address/{print $NF}' | head -1 || true)
 if [ "$RESOLVED" = "$SERVER_IP" ]; then
   echo "   ✅ $DOMAIN → $SERVER_IP (ถูกต้อง)"
 elif [ -z "$RESOLVED" ]; then

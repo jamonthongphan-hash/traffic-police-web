@@ -236,7 +236,7 @@
 <script type="module">
 import { loginAdmin, logoutAdmin, getUserProfile, onAuthChange } from './auth.js';
 import { db } from './firebase-config.js';
-import { getVisitorCount, subscribeVisitorCount } from './visitor-counter.js';
+import { getVisitorCount } from './visitor-counter.js';
 import { getActivityLogs } from './activity-log.js';
 import {
   collection, getDocs, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp
@@ -321,7 +321,7 @@ function updateStatCounts() {
 }
 
 async function loadVisitorStats() {
-  subscribeVisitorCount(count => {
+  getVisitorCount(count => {
     document.getElementById('countVisitors').textContent = count.toLocaleString('th-TH');
     document.getElementById('visitorBig').textContent    = count.toLocaleString('th-TH');
   });

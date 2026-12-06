@@ -28,17 +28,19 @@ tar --no-xattrs \
   --exclude='.DS_Store' \
   --exclude='*.backup' \
   --exclude='scratch' \
+  --exclude='.env' \
   --exclude='scripts/.env' \
   --exclude='scripts/node_modules' \
   --exclude='appscript-project' \
   -czf - . | $SSH "mkdir -p $REMOTE_DIR && tar -xzf - -C $REMOTE_DIR && find $REMOTE_DIR -name '._*' -delete"
 
-# 2. Build + Start container
-echo "🔨 Build Docker image..."
+# 2. Build + Start containers
+echo "🔨 Build Docker images..."
 $SSH "cd $REMOTE_DIR && sudo -n docker build -f deploy/Dockerfile -t $IMAGE:latest . 2>&1 | tail -4"
+$SSH "cd $REMOTE_DIR && sudo -n docker build -f deploy/ai-proxy/Dockerfile -t library-ai:latest . 2>&1 | tail -4"
 
-echo "🐳 Start container..."
-$SSH "cd $REMOTE_DIR && sudo -n docker compose -f deploy/docker-compose.yml up -d --remove-orphans 2>&1 | tail -4"
+echo "🐳 Start containers..."
+$SSH "cd $REMOTE_DIR && sudo -n docker compose -f deploy/docker-compose.yml --env-file .env up -d --remove-orphans 2>&1 | tail -6"
 
 # 3. อัปเดต vhost ของ reverse proxy (สำรองก่อน · nginx -t ไม่ผ่าน = คืนค่าเดิม)
 $SSH "V=/opt/reverse-proxy/nginx/vhosts.d/library.tfpd.go.th.conf

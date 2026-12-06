@@ -38,9 +38,7 @@ traffic-police-web/
 - `gdrive-upload.js` — อัปโหลดไฟล์ไป Google Drive
 
 ## 🌐 URLs & Deploy
-- **Production (เป้าหมาย):** `https://library.tfpd.go.th/` → server-tfpd Docker (103.154.95.51) · container `library-app`
-  - ⚠️ **DNS ยังชี้ Cloudflare CDN** — รอ Infra เปลี่ยน `library.tfpd.go.th A 103.154.95.51`
-  - หลัง DNS เปลี่ยน: รัน `bash deploy/setup-https.sh` เพื่อออก cert + upgrade vhost → HTTPS
+- **Production:** `https://library.tfpd.go.th/` → server-tfpd Docker (103.154.95.51) · container `library-app` ✅ HTTPS พร้อม 2026-12-06 · cert หมดอายุ 2027-03-06
 - **Cloudflare Pages (เดิม):** `https://police-traffic-manual.pages.dev/` → ให้คงเป็น 301 redirect ไป library.tfpd.go.th
 - **GitHub Pages (สำรอง):** `https://jamonthongphan-hash.github.io/traffic-police-web/`
 - Firebase project: `traffic-police-web-bkk`
@@ -77,12 +75,18 @@ bash deploy/setup-https.sh   # รันครั้งเดียวหลั�
 - แยก setup-https.sh สำหรับรันครั้งเดียวหลัง DNS เปลี่ยน
 
 **TODO session หน้า:**
-- ประสาน Infra เปลี่ยน DNS: `library.tfpd.go.th  A  103.154.95.51`
-- หลัง DNS เปลี่ยน: รัน `bash deploy/setup-https.sh`
-- เพิ่ม Uptime Kuma monitor (HTTP→HTTPS) สำหรับ library.tfpd.go.th
-- อัปเดตตาราง server-tfpd/CLAUDE.md ล้างแท็ก ⚠️ DNS หลัง HTTPS พร้อม
+- ⚠️ เพิ่ม Uptime Kuma monitor สำหรับ library.tfpd.go.th (โคลนมอนิเตอร์ cmd แก้ URL เป็น https://library.tfpd.go.th)
 - เพิ่มเนื้อหากฎหมาย (มาตรา 11–163 ใน traffic_act_2522.json) ทีละล็อต
 - sync quiz_questions กับ Firestore (import_quiz_to_firestore.py)
+
+### 2026-12-06 (ต่อ) — HTTPS พร้อมแล้ว
+**สิ่งที่ทำ:**
+- Infra เปลี่ยน DNS `library.tfpd.go.th A 103.154.95.51` เรียบร้อย
+- แก้บั๊ก `setup-https.sh`: เปลี่ยน `getent hosts` (ไม่มีบน macOS) → `dig +short` เพื่อตรวจ DNS
+- รัน `bash deploy/setup-https.sh` สำเร็จ: cert ออกแล้ว (หมดอายุ 2027-03-06) + vhost upgrade → HTTPS
+- ตรวจยืนยัน: `curl -sI https://library.tfpd.go.th/` → HTTP/2 200 ✅ security headers ครบ
+
+**สถานะ:** https://library.tfpd.go.th พร้อมใช้งาน HTTPS เต็มรูปแบบ ✅
 
 ---
 
