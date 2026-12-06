@@ -1337,18 +1337,37 @@
     .hero { padding: 28px 16px 24px; }
     .hero h2 { font-size: 26px; }
     .hero p { font-size: 15px; }
-    .hero-stats { gap: 24px; }
+    .hero-stats { gap: 20px; flex-wrap: wrap; justify-content: center; }
     .stat-item .num { font-size: 24px; }
 
-    /* Main container */
-    .main-container { padding: 20px 12px; }
+    /* Main container — extra bottom padding so FABs don't obscure content */
+    .main-container { padding: 20px 12px 120px; }
 
-    /* Quick grid */
+    /* Quick grid — 2 columns */
     .quick-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .quick-card { padding: 14px 10px; }
-    .quick-card .icon { font-size: 26px; margin-bottom: 8px; }
+    .quick-card { padding: 14px 10px; min-height: 140px; }
+    .quick-card .icon { font-size: 26px; width: 50px; height: 50px; margin-bottom: 8px; }
     .quick-card .title { font-size: 13px; }
     .quick-card .desc { font-size: 11px; }
+
+    /* Quiz section — 1 column on mobile */
+    .quiz-section-grid { grid-template-columns: 1fr; }
+    .quiz-wrap { padding: 16px 0 48px; }
+    .quiz-top-bar { gap: 8px; }
+    .quiz-question-card { padding: 20px 16px; }
+    .quiz-choice-btn { padding: 11px 14px; font-size: 14px; }
+    .quiz-score-card { padding: 28px 20px; }
+
+    /* Law section */
+    .law-wrap { padding-bottom: 100px; }
+    .law-detail-wrap { padding-bottom: 100px; }
+    .law-top-bar h2 { font-size: 17px; }
+    .law-card { padding: 14px 12px; gap: 10px; }
+    .law-card-icon { font-size: 26px; }
+    .law-card-name { font-size: 15px; }
+    .law-section-item { padding: 14px 16px; }
+    .law-section-text { font-size: 14px; }
+    .law-toc-items { gap: 6px; }
 
     /* Page header */
     .page-header { flex-wrap: wrap; padding: 16px; gap: 10px; }
@@ -1377,18 +1396,23 @@
     .footer-inner { grid-template-columns: 1fr; gap: 20px; }
     footer { padding: 28px 16px 20px; margin-top: 32px; }
 
-    /* Back to top button */
-    #backToTop { bottom: 16px; right: 16px; width: 40px; height: 40px; font-size: 17px; }
+    /* Back to top — ซ้ายล่าง ไม่ทับ FAB */
+    #backToTop { bottom: 16px; left: 16px; right: auto; width: 40px; height: 40px; font-size: 17px; }
   }
 
   @media (max-width: 480px) {
     .hero h2 { font-size: 22px; }
+    .hero-stats { gap: 16px; }
     .stat-item .num { font-size: 20px; }
     .stat-item .label { font-size: 12px; }
     .hero .badge { font-size: 12px; }
     .logo-text h1 { font-size: 14px; }
     .quick-card .title { font-size: 12px; }
     .section-title h3 { font-size: 18px; }
+    /* Quiz on small screens */
+    .quiz-banner-stats { gap: 12px; }
+    .quiz-banner-stat { padding: 6px 12px; min-width: 60px; }
+    .quiz-banner-stat .n { font-size: 18px; }
   }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2566,10 +2590,16 @@ if ('serviceWorker' in navigator) {
 
   @media (max-width: 480px) {
     #feedbackFloat { bottom: 18px; right: 14px; }
-    #feedbackPopup { width: 272px; }
-    .fab-text-main { font-size: 13px; }
-    .fab-text-sub  { font-size: 10.5px; }
-    .fab-icon-wrap { font-size: 32px; }
+    #feedbackPopup { width: calc(100vw - 28px); max-width: 320px; right: 0; }
+    /* ซ่อนข้อความ ให้เหลือแค่ icon กลม */
+    .fab-text-wrap { display: none; }
+    #fabTrigger {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      padding: 0;
+      justify-content: center;
+    }
+    .fab-icon-wrap { font-size: 26px; }
   }
 </style>
 
@@ -2707,9 +2737,18 @@ if ('serviceWorker' in navigator) {
   [data-theme="dark"] #aiInput { background: #1e2235; color: #c8cfea; border-color: #2a3050; }
   /* Mobile */
   @media (max-width: 480px) {
-    #aiFloat { bottom: 95px; right: 14px; }
+    #aiFloat { bottom: 82px; right: 14px; }
     #aiPanel { width: calc(100vw - 28px); max-height: 80vh; }
     #aiMessages { max-height: 50vh; }
+    /* ซ่อนข้อความ ให้เหลือแค่ icon กลม */
+    .aifab-text { display: none; }
+    #aiFab {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      padding: 0;
+      justify-content: center;
+    }
+    .aifab-icon { font-size: 24px; }
   }
 </style>
 
