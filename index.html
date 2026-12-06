@@ -393,6 +393,7 @@
     padding: 20px 18px 16px;
     text-align: center;
     cursor: pointer;
+    touch-action: manipulation;
     transition: all 0.25s;
     box-shadow: 0 4px 18px rgba(0,0,0,0.22);
     border: none;
@@ -2641,7 +2642,9 @@ if ('serviceWorker' in navigator) {
   #aiFloat {
     position: fixed; bottom: 110px; right: 28px; z-index: 8900;
     display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+    pointer-events: none;
   }
+  #aiFab { pointer-events: auto; }
   /* ── Chat Panel ── */
   #aiPanel {
     width: 360px; border-radius: 20px; overflow: hidden;
