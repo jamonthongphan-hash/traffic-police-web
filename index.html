@@ -386,6 +386,7 @@
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 16px;
     margin-bottom: 40px;
+    padding-right: 220px; /* เว้นพื้นที่ให้ FAB buttons ด้านขวา */
   }
   .quick-card {
     background: var(--card-color, #164E8A);
@@ -1402,6 +1403,8 @@
   }
 
   @media (max-width: 480px) {
+    /* Quick grid — reset padding-right เพราะ FAB บน mobile เป็น circle เล็ก */
+    .quick-grid { padding-right: 0; }
     .hero h2 { font-size: 22px; }
     .hero-stats { gap: 16px; }
     .stat-item .num { font-size: 20px; }
