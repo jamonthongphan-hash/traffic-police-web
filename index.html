@@ -908,6 +908,21 @@
   [data-theme="dark"] .law-highlight { background: #4a3a00; color: #ffd54f; }
   .law-progress { font-size: 12px; color: var(--text2); font-style: italic; margin-top: 6px; }
   .law-source-link { font-size: 12px; color: var(--blue); text-decoration: underline; }
+  .deka-law-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 14px; border-radius: 8px; margin-top: 10px;
+    background: var(--navy); color: #fff;
+    font-size: 13px; font-weight: 600; text-decoration: none;
+    transition: opacity .15s;
+  }
+  .deka-law-btn:hover { opacity: .82; }
+  [data-theme="dark"] .deka-law-btn { background: var(--navy2); }
+  .section-deka-link {
+    display: inline-block; margin-top: 8px; font-size: 12px;
+    color: var(--navy); text-decoration: none; opacity: .65;
+  }
+  .section-deka-link:hover { opacity: 1; text-decoration: underline; }
+  [data-theme="dark"] .section-deka-link { color: var(--gold2); }
 
   /* ===== AI ASSISTANT CARD (home page) ===== */
   .ai-entry-card {
@@ -924,6 +939,9 @@
     cursor: pointer;
     position: relative;
     overflow: hidden;
+    width: 100%;
+    border: none;
+    text-align: left;
   }
   .ai-entry-card:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(230,74,25,0.4); }
   .ai-entry-card::before {
@@ -1395,14 +1413,14 @@
       <div id="bmList"></div>
     </div>
     <!-- AI ASSISTANT CARD -->
-    <a class="ai-entry-card" href="https://pinai-fine.police.go.th/portal/landing" target="_blank" rel="noopener" aria-label="เปิดคู่หูจราจร AI">
+    <button class="ai-entry-card" onclick="openAiPanel()" aria-label="ถามกฎหมายจราจร AI">
       <div class="ai-icon">🤖</div>
       <div class="ai-body">
-        <div class="ai-title">คู่หูจราจร AI — ถามตอบกฎหมายจราจร</div>
-        <div class="ai-desc">ผู้ช่วยอัจฉริยะสำหรับ จนท.ตำรวจจราจร · ค้นหาและสรุปข้อมูลด้านงานจราจร</div>
+        <div class="ai-title">AI ถามตอบกฎหมายจราจร — บก.จร.</div>
+        <div class="ai-desc">ถามคำถามกฎหมายจราจร · อ้างอิงมาตราจาก พ.ร.บ.จราจรทางบก และข้อสอบ 487 ข้อ</div>
       </div>
-      <div class="ai-badge">🔗 เปิดใช้งาน</div>
-    </a>
+      <div class="ai-badge">💬 ถามเลย</div>
+    </button>
 
     <div class="section-title"><h3>📂 หมวดหมู่ทั้งหมด</h3></div>
     <div class="quick-grid" id="quickGrid"></div>
@@ -1509,9 +1527,9 @@
         <li><a href="#" onclick="showCat('cat_1793758863209')">คลังข้อสอบ</a></li>
         <li><a href="#" onclick="showQuiz()">📝 แบบทดสอบความรู้</a></li>
         <li style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12)">
-          <a href="https://pinai-fine.police.go.th/portal/landing" target="_blank" rel="noopener"
+          <a href="#" onclick="event.preventDefault();openAiPanel()"
              style="display:inline-flex;align-items:center;gap:6px;background:rgba(230,74,25,0.2);border:1px solid rgba(230,74,25,0.4);padding:6px 12px;border-radius:8px;font-weight:700;color:#FF8A65">
-            🤖 คู่หูจราจร AI
+            🤖 ถามกฎหมาย AI
           </a>
         </li>
       </ul>
@@ -1587,12 +1605,9 @@ function updateStats() {
   currentData.forEach(c => {
     c.sections.forEach(s => { secs++; docs += s.docs.length; });
   });
-  // แสดงตัวเลขเฉพาะเมื่อ Firebase โหลดแล้ว เพื่อป้องกันตัวเลขกระโดดจาก static data → Firestore
-  if (_firebaseReady) {
-    document.getElementById('statCat').textContent = cats;
-    document.getElementById('statDoc').textContent = docs;
-    document.getElementById('statSec').textContent = secs;
-  }
+  document.getElementById('statCat').textContent = cats;
+  document.getElementById('statDoc').textContent = docs;
+  document.getElementById('statSec').textContent = secs;
   // อัปเดตข้อความจาก SITE_CONFIG
   const creditText = 'จัดทำโดย ' + SITE_CONFIG.unit + ' และ คณะ';
   const heroBadge = document.getElementById('heroBadge');
@@ -1638,6 +1653,20 @@ function buildNav() {
 function buildQuickGrid() {
   const grid = document.getElementById('quickGrid');
   grid.innerHTML = '';
+
+  // การ์ดคลังกฎหมาย (special — ไม่ใช่ Firestore category)
+  const lawCard = document.createElement('div');
+  lawCard.className = 'quick-card';
+  lawCard.style.setProperty('--card-color', '#1565C0');
+  lawCard.innerHTML = `
+    <div class="icon">⚖️</div>
+    <div class="title">คลังกฎหมาย</div>
+    <div class="desc">พ.ร.บ.จราจรทางบก กฎหมาย ระเบียบ และข้อบังคับที่เกี่ยวข้อง</div>
+    <div style="margin-top:10px;font-size:12px;color:#1565C0;font-weight:700">ค้นหาและอ่านกฎหมาย</div>
+  `;
+  lawCard.onclick = () => showLaw();
+  grid.appendChild(lawCard);
+
   currentData.forEach(cat => {
     const card = document.createElement('div');
     card.className = 'quick-card';
@@ -2302,15 +2331,15 @@ document.getElementById('adminModal').addEventListener('click', function(e) {
   <button onclick="event.stopPropagation();document.getElementById('newDocBanner').classList.remove('show')">ปิด ✕</button>
 </div>
 
-<!-- Firebase: Visitor Counter + Real-time Categories -->
+<!-- Server: Visitor Counter + Firebase: Real-time Categories -->
 <script type="module">
-  import { trackVisit, subscribeVisitorCount } from './visitor-counter.js';
+  import { trackVisit, getVisitorCount } from './visitor-counter.js';
   import { subscribeCategories, subscribeSpotlight } from './data-store.js';
 
   trackVisit();
 
-  // จำนวนผู้เข้าชม real-time
-  subscribeVisitorCount(count => {
+  // จำนวนผู้เข้าชม (server-side, ไม่ต้อง Firebase)
+  getVisitorCount(count => {
     const el = document.getElementById('statVisitors');
     if (el) el.textContent = count.toLocaleString('th-TH');
   });
@@ -2523,6 +2552,246 @@ if ('serviceWorker' in navigator) {
     </span>
   </button>
 </div>
+
+<!-- ===== AI CHAT FLOATING PANEL ===== -->
+<style>
+  #aiFloat {
+    position: fixed; bottom: 110px; right: 28px; z-index: 8900;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+  }
+  /* ── Chat Panel ── */
+  #aiPanel {
+    width: 360px; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 16px 56px rgba(13,27,75,0.26), 0 0 0 1px rgba(13,27,75,0.08);
+    background: var(--bg-card, #fff);
+    transform: translateY(20px) scale(0.95); opacity: 0; pointer-events: none;
+    transition: transform 0.28s cubic-bezier(.34,1.56,.64,1), opacity 0.22s ease;
+    transform-origin: bottom right; display: flex; flex-direction: column;
+    max-height: 72vh;
+  }
+  #aiPanel.open { transform: translateY(0) scale(1); opacity: 1; pointer-events: auto; }
+  .aip-header {
+    background: linear-gradient(135deg, var(--navy, #0d1b4b) 0%, #1a2d6b 100%);
+    padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .aip-title { color: #fff; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .aip-badge {
+    background: rgba(201,168,76,.2); border: 1px solid rgba(201,168,76,.4);
+    color: var(--gold, #c9a84c); font-size: 10px; font-weight: 700; padding: 2px 8px;
+    border-radius: 20px; letter-spacing: 0.03em;
+  }
+  .aip-close {
+    width: 28px; height: 28px; border-radius: 50%; border: none; cursor: pointer;
+    background: rgba(255,255,255,0.12); color: white; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; transition: background 0.2s;
+  }
+  .aip-close:hover { background: rgba(255,255,255,0.22); }
+  /* ── Messages ── */
+  #aiMessages {
+    flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+    min-height: 200px; max-height: 320px;
+  }
+  .ai-msg { display: flex; gap: 8px; align-items: flex-start; }
+  .ai-msg.user { flex-direction: row-reverse; }
+  .ai-bubble {
+    max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.65;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .ai-msg.bot .ai-bubble {
+    background: var(--gray2, #f0f2f8); color: var(--text, #1a1f36);
+    border-radius: 4px 16px 16px 16px;
+  }
+  .ai-msg.user .ai-bubble {
+    background: var(--navy, #0d1b4b); color: #fff;
+    border-radius: 16px 4px 16px 16px;
+  }
+  .ai-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--navy,#0d1b4b); display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:2px; }
+  .ai-typing { display: flex; gap: 4px; align-items: center; padding: 10px 14px; }
+  .ai-typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--navy,#0d1b4b); animation: ai-bounce 1s infinite; }
+  .ai-typing span:nth-child(2) { animation-delay: 0.15s; }
+  .ai-typing span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes ai-bounce { 0%,80%,100%{opacity:.3;transform:scale(1)} 40%{opacity:1;transform:scale(1.3)} }
+  /* ── Input area ── */
+  .aip-input-row {
+    display: flex; gap: 8px; padding: 10px 14px 8px; border-top: 1px solid var(--border, #e5e9f0);
+    flex-shrink: 0;
+  }
+  #aiInput {
+    flex: 1; padding: 9px 13px; border-radius: 10px; border: 1.5px solid var(--border, #e5e9f0);
+    font-size: 14px; font-family: inherit; color: var(--text,#1a1f36); background: var(--bg-card,#fff);
+    outline: none; resize: none;
+  }
+  #aiInput:focus { border-color: var(--navy, #0d1b4b); }
+  #aiSendBtn {
+    padding: 9px 16px; border-radius: 10px; border: none; cursor: pointer;
+    background: var(--navy, #0d1b4b); color: #fff; font-size: 14px; font-weight: 700;
+    font-family: inherit; transition: opacity .15s;
+  }
+  #aiSendBtn:hover { opacity: .85; }
+  #aiSendBtn:disabled { opacity: .4; cursor: default; }
+  .aip-footer {
+    text-align: center; font-size: 11px; color: var(--text2, #6b7280); padding: 6px 14px 10px;
+    flex-shrink: 0;
+  }
+  /* ── FAB button ── */
+  #aiFab {
+    display: flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, var(--navy,#0d1b4b) 0%, #1a3080 100%);
+    color: white; border: none; border-radius: 50px; cursor: pointer;
+    padding: 10px 18px 10px 14px;
+    box-shadow: 0 4px 20px rgba(13,27,75,0.35); font-family: inherit;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  #aiFab:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(13,27,75,0.45); }
+  .aifab-icon { font-size: 22px; line-height: 1; }
+  .aifab-text { display: flex; flex-direction: column; align-items: flex-start; }
+  .aifab-main { font-size: 13px; font-weight: 800; }
+  .aifab-sub  { font-size: 10.5px; opacity: .75; }
+  /* Dark mode */
+  [data-theme="dark"] #aiPanel { box-shadow: 0 16px 56px rgba(0,0,0,0.5); }
+  [data-theme="dark"] .ai-msg.bot .ai-bubble { background: #1e2235; color: #c8cfea; }
+  [data-theme="dark"] #aiInput { background: #1e2235; color: #c8cfea; border-color: #2a3050; }
+  /* Mobile */
+  @media (max-width: 480px) {
+    #aiFloat { bottom: 95px; right: 14px; }
+    #aiPanel { width: calc(100vw - 28px); max-height: 80vh; }
+    #aiMessages { max-height: 50vh; }
+  }
+</style>
+
+<div id="aiFloat">
+  <div id="aiPanel">
+    <div class="aip-header">
+      <div class="aip-title">
+        🤖 ถามกฎหมายจราจร
+        <span class="aip-badge">AI</span>
+      </div>
+      <button class="aip-close" onclick="closeAiPanel()" title="ปิด">✕</button>
+    </div>
+    <div id="aiMessages">
+      <div class="ai-msg bot">
+        <div class="ai-avatar">🤖</div>
+        <div class="ai-bubble">สวัสดีครับ ผมช่วยตอบคำถามเกี่ยวกับกฎหมายจราจรไทยได้เลยครับ เช่น<br>• มาตรา 43 พ.ร.บ.จราจรฯ คืออะไร?<br>• โทษเมาแล้วขับเป็นอย่างไร?<br>• ขับรถเกินความเร็วปรับเท่าไหร่?</div>
+      </div>
+    </div>
+    <div class="aip-input-row">
+      <input id="aiInput" type="text" placeholder="พิมพ์คำถามที่นี่..." maxlength="500"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAiQuestion()}">
+      <button id="aiSendBtn" onclick="sendAiQuestion()">ส่ง</button>
+    </div>
+    <div class="aip-footer">เหลือโควต้า <span id="aiRemaining">50</span> คำถาม/วัน</div>
+  </div>
+  <button id="aiFab" onclick="toggleAiPanel()" title="ถามกฎหมายจราจร">
+    <span class="aifab-icon">🤖</span>
+    <span class="aifab-text">
+      <span class="aifab-main">ถามกฎหมาย</span>
+      <span class="aifab-sub">AI ตอบทันที</span>
+    </span>
+  </button>
+</div>
+
+<script>
+(function() {
+  const panel    = document.getElementById('aiPanel');
+  const messages = document.getElementById('aiMessages');
+  const input    = document.getElementById('aiInput');
+  const sendBtn  = document.getElementById('aiSendBtn');
+  const remaining = document.getElementById('aiRemaining');
+  let history = [];
+  let _open = false;
+
+  window.toggleAiPanel = function() { _open ? closeAiPanel() : openAiPanel(); };
+  window.openAiPanel   = function() { _open = true; panel.classList.add('open'); input.focus(); };
+  window.closeAiPanel  = function() { _open = false; panel.classList.remove('open'); };
+
+  function appendMsg(role, text) {
+    const wrap = document.createElement('div');
+    wrap.className = 'ai-msg ' + role;
+    if (role === 'bot') {
+      wrap.innerHTML = `<div class="ai-avatar">🤖</div><div class="ai-bubble">${escapeHtml(text)}</div>`;
+    } else {
+      wrap.innerHTML = `<div class="ai-bubble">${escapeHtml(text)}</div>`;
+    }
+    messages.appendChild(wrap);
+    messages.scrollTop = messages.scrollHeight;
+    return wrap;
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function showTyping() {
+    const el = document.createElement('div');
+    el.className = 'ai-msg bot';
+    el.id = 'aiTyping';
+    el.innerHTML = `<div class="ai-avatar">🤖</div><div class="ai-bubble ai-typing"><span></span><span></span><span></span></div>`;
+    messages.appendChild(el);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function removeTyping() {
+    const el = document.getElementById('aiTyping');
+    if (el) el.remove();
+  }
+
+  window.sendAiQuestion = async function() {
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = '';
+    sendBtn.disabled = true;
+
+    appendMsg('user', q);
+    showTyping();
+
+    try {
+      const resp = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ question: q, history: history })
+      });
+
+      removeTyping();
+
+      if (resp.status === 429) {
+        appendMsg('bot', '⚠️ เกินโควต้าการใช้งานต่อวันแล้ว กรุณารอพรุ่งนี้หรือถามใหม่ใน 24 ชั่วโมง');
+        return;
+      }
+      if (resp.status === 503) {
+        appendMsg('bot', '⏳ ระบบ AI ยุ่งชั่วคราว กรุณาลองถามใหม่อีกครั้งในสักครู่');
+        return;
+      }
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        const msg = (err.detail || '').replace(/\{[\s\S]*\}/g, '').trim() || `ผิดพลาด (${resp.status})`;
+        appendMsg('bot', '❌ ' + msg);
+        return;
+      }
+
+      const data = await resp.json();
+      appendMsg('bot', data.answer);
+
+      if (typeof data.remaining === 'number') {
+        remaining.textContent = data.remaining;
+      }
+
+      // เก็บ history สำหรับ multi-turn
+      history.push({ role: 'user', text: q });
+      history.push({ role: 'model', text: data.answer });
+      if (history.length > 12) history = history.slice(-12);
+
+    } catch (e) {
+      removeTyping();
+      appendMsg('bot', '❌ ไม่สามารถเชื่อมต่อได้ กรุณาลองใหม่');
+    } finally {
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  };
+})();
+</script>
+
 <script>
 // ======== QUIZ MODULE ========
 (function() {
@@ -2758,14 +3027,98 @@ if ('serviceWorker' in navigator) {
       short: 'พ.ร.บ.จราจรทางบก',
       icon: '🚗',
       sections: 163,
-      available: 11,
-      note: 'มาตรา 1–10 พร้อมใช้งาน · อยู่ระหว่างเพิ่มเนื้อหา',
-      tags: ['จราจร', 'ขับขี่', 'บทลงโทษ'],
+      available: 163,
+      note: 'ครบทุกมาตรา · แก้ไขล่าสุด พ.ศ. 2565',
+      tags: ['จราจร', 'ขับขี่', 'บทลงโทษ', 'ตำรวจจราจร'],
+    },
+    {
+      id: 'civil_fine_act_2565',
+      name: 'พระราชบัญญัติว่าด้วยการปรับเป็นพินัย พ.ศ. 2565',
+      short: 'พ.ร.บ.ปรับเป็นพินัย',
+      icon: '⚖️',
+      sections: 52,
+      available: 52,
+      note: 'มีผลใช้บังคับ 22 พ.ค. 2566 · เปลี่ยนโทษอาญาเป็นพินัย',
+      tags: ['ปรับเป็นพินัย', 'โทษ', 'บทลงโทษ', 'จราจร'],
+    },
+    {
+      id: 'land_transport_act_2522',
+      name: 'พระราชบัญญัติการขนส่งทางบก พ.ศ. 2522',
+      short: 'พ.ร.บ.ขนส่งทางบก',
+      icon: '🚌',
+      sections: 189,
+      available: 189,
+      note: 'ครบทุกมาตรา · รถโดยสารสาธารณะ ใบอนุญาต สถานีขนส่ง',
+      tags: ['ขนส่ง', 'รถโดยสาร', 'ขนส่งสาธารณะ', 'ใบอนุญาต', 'จราจร'],
+    },
+    {
+      id: 'highway_act_2535',
+      name: 'พระราชบัญญัติทางหลวง พ.ศ. 2535',
+      short: 'พ.ร.บ.ทางหลวง',
+      icon: '🛣️',
+      sections: 82,
+      available: 82,
+      note: 'ครบทุกมาตรา · ประเภทและการควบคุมทางหลวง เขตทางหลวง',
+      tags: ['ทางหลวง', 'ถนน', 'เขตทางหลวง', 'จราจร'],
+    },
+    {
+      id: 'motor_vehicle_act_2522',
+      name: 'พระราชบัญญัติรถยนต์ พ.ศ. 2522',
+      short: 'พ.ร.บ.รถยนต์',
+      icon: '🚘',
+      sections: 109,
+      available: 109,
+      note: 'ครบทุกมาตรา · จดทะเบียนรถ ภาษีประจำปี ใบอนุญาตขับรถ',
+      tags: ['รถยนต์', 'จดทะเบียนรถ', 'ใบอนุญาตขับรถ', 'ภาษีประจำปี'],
+    },
+    {
+      id: 'vehicle_accident_protection_act_2535',
+      name: 'พระราชบัญญัติคุ้มครองผู้ประสบภัยจากรถ พ.ศ. 2535',
+      short: 'พ.ร.บ.คุ้มครองผู้ประสบภัยจากรถ',
+      icon: '🏥',
+      sections: 57,
+      available: 57,
+      note: 'ครบทุกมาตรา · ประกันภัยรถยนต์ กองทุนทดแทนผู้ประสบภัย',
+      tags: ['ประกันภัย', 'คุ้มครองผู้ประสบภัย', 'รถยนต์', 'ค่าเสียหาย'],
+    },
+    {
+      id: 'speed_regulation_2564_road',
+      name: 'กฎกระทรวงกำหนดอัตราความเร็วสำหรับการขับรถในทางเดินรถ พ.ศ. 2564',
+      short: 'กฎกระทรวงความเร็ว (ทางเดินรถ) 2564',
+      icon: '🏎️',
+      sections: 12,
+      available: 12,
+      note: 'กำหนดความเร็วสูงสุดในถนนทั่วไป · ใช้บังคับ 2566',
+      tags: ['ความเร็ว', 'จราจร', 'ขับรถ', 'ทางเดินรถ'],
+      isMinisterial: true,
+    },
+    {
+      id: 'speed_regulation_2564_highway',
+      name: 'กฎกระทรวงกำหนดอัตราความเร็วของยานพาหนะบนทางหลวงแผ่นดิน พ.ศ. 2564',
+      short: 'กฎกระทรวงความเร็ว (ทางหลวง) 2564',
+      icon: '🛣️',
+      sections: 5,
+      available: 5,
+      note: 'ทางหลวงแผ่นดินและทางหลวงชนบทที่มีเกาะกลาง',
+      tags: ['ความเร็ว', 'ทางหลวง', 'จราจร', 'ขับรถ'],
+      isMinisterial: true,
+    },
+    {
+      id: 'alcohol_test_regulation_2567',
+      name: 'กฎกระทรวงการทดสอบปริมาณแอลกอฮอล์ในร่างกายของผู้ขับขี่ พ.ศ. 2567',
+      short: 'กฎกระทรวงทดสอบแอลกอฮอล์ 2567',
+      icon: '🍺',
+      sections: 7,
+      available: 7,
+      note: 'วิธีทดสอบ: ลมหายใจ ปัสสาวะ เลือด · เกณฑ์ปริมาณแอลกอฮอล์',
+      tags: ['แอลกอฮอล์', 'เมาแล้วขับ', 'ทดสอบ', 'ผู้ขับขี่'],
+      isMinisterial: true,
     },
   ];
 
   let lawCache = {};
   let currentLawId = null;
+  let _currentDekaBase = '';
 
   window.showLaw = function() {
     document.getElementById('home-area').style.display = 'none';
@@ -2797,7 +3150,7 @@ if ('serviceWorker' in navigator) {
         <div class="law-card-body">
           <div class="law-card-name">${law.name}</div>
           <div class="law-card-meta">
-            <span class="law-card-badge">${law.sections} มาตรา</span>
+            <span class="law-card-badge">${law.sections} ${law.isMinisterial ? 'ข้อ' : 'มาตรา'}</span>
             <span>${law.tags.join(' · ')}</span>
           </div>
           <div class="law-card-note">${law.note}</div>
@@ -2842,22 +3195,32 @@ if ('serviceWorker' in navigator) {
   function renderLawDetail(law) {
     document.getElementById('lawDetailTitle').textContent = '⚖️ ' + law.short_name;
 
-    const contentSections = law.sections.filter(s => s.has_content);
-    const totalSections = law.sections.length;
+    _currentDekaBase = encodeURIComponent(law.short_name);
+    // รองรับทั้ง sections (พ.ร.บ.) และ articles (กฎกระทรวง)
+    const isMinisterial = !law.sections && law.articles;
+    const items = isMinisterial ? law.articles : (law.sections || []);
+    const unitLabel = isMinisterial ? 'ข้อ' : 'มาตรา';
 
-    // Group sections by laksana
+    const contentSections = items.filter(s => s.has_content);
+    const totalSections = items.length;
+
+    // Group sections by laksana (เฉพาะ พ.ร.บ.)
     const groups = {};
-    law.sections.forEach(s => {
-      const g = s.laksana || 'ทั่วไป';
-      if (!groups[g]) groups[g] = { items: [], subgroups: {} };
-      const sub = s.mawad || '';
-      if (sub) {
-        if (!groups[g].subgroups[sub]) groups[g].subgroups[sub] = [];
-        groups[g].subgroups[sub].push(s);
-      } else {
-        groups[g].items.push(s);
-      }
-    });
+    if (!isMinisterial) {
+      items.forEach(s => {
+        const g = s.laksana || 'ทั่วไป';
+        if (!groups[g]) groups[g] = { items: [], subgroups: {} };
+        const sub = s.mawad || '';
+        if (sub) {
+          if (!groups[g].subgroups[sub]) groups[g].subgroups[sub] = [];
+          groups[g].subgroups[sub].push(s);
+        } else {
+          groups[g].items.push(s);
+        }
+      });
+    } else {
+      groups['เนื้อหา'] = { items: items, subgroups: {} };
+    }
 
     // Build TOC from groups
     const tocHtml = Object.keys(groups).map((g, i) =>
@@ -2883,13 +3246,16 @@ if ('serviceWorker' in navigator) {
         <div>
           <div class="law-detail-title">${law.name}</div>
           <div class="law-detail-meta">
-            <span>📚 ${totalSections} มาตรา</span>
-            <span style="color:var(--blue)">✅ ${contentSections.length} มาตรามีเนื้อหา</span>
+            <span>📚 ${totalSections} ${unitLabel}</span>
+            <span style="color:var(--blue)">✅ ${contentSections.length} ${unitLabel}มีเนื้อหา</span>
             <a class="law-source-link" href="${law.source_url}" target="_blank" rel="noopener">แหล่งที่มา: ${law.source}</a>
           </div>
           <div class="law-progress">
             <progress value="${contentSections.length}" max="${totalSections}" style="width:200px;height:6px;accent-color:var(--navy)"></progress>
             ${Math.round(contentSections.length/totalSections*100)}% ครบถ้วน
+          </div>
+          <div>
+            <a class="deka-law-btn" href="https://lawlink-deka.legardy.com/browse?query=${encodeURIComponent(law.short_name)}" target="_blank" rel="noopener">🔍 ค้นฎีกาที่เกี่ยวข้อง</a>
           </div>
         </div>
       </div>
@@ -2906,14 +3272,22 @@ if ('serviceWorker' in navigator) {
   }
 
   function renderSection(s) {
+    // รองรับทั้ง section (มาตรา) และ article (ข้อ)
+    const isArticle = s.article !== undefined;
+    const num = isArticle ? (s.article_thai || s.article) : (s.section_thai || s.section);
+    const rawNum = isArticle ? s.article : s.section;
+    const label = isArticle ? 'ข้อ' : 'มาตรา';
+    const id = isArticle ? `law-art-${s.article}` : `law-sec-${s.section}`;
     if (s.has_content) {
-      return `<div class="law-section-item has-content" id="law-sec-${s.section}">
-        <div class="law-section-num">มาตรา ${s.section_thai || s.section}</div>
+      const dekaUrl = `https://lawlink-deka.legardy.com/browse?query=${_currentDekaBase}+${encodeURIComponent(label+' '+rawNum)}`;
+      return `<div class="law-section-item has-content" id="${id}">
+        <div class="law-section-num">${label} ${num}</div>
         <div class="law-section-text">${escHtml(s.text)}</div>
+        <a class="section-deka-link" href="${dekaUrl}" target="_blank" rel="noopener">🔍 ค้นฎีกา${label} ${rawNum}</a>
       </div>`;
     } else {
-      return `<div class="law-section-item no-content" id="law-sec-${s.section}">
-        <div class="law-section-num">มาตรา ${s.section}</div>
+      return `<div class="law-section-item no-content" id="${id}">
+        <div class="law-section-num">${label} ${num}</div>
         <div class="law-section-empty">อยู่ระหว่างเพิ่มเนื้อหา</div>
       </div>`;
     }
@@ -2933,11 +3307,12 @@ if ('serviceWorker' in navigator) {
       return;
     }
     const ql = q.toLowerCase();
-    const matched = law.sections.filter(s =>
+    const items = law.articles || law.sections || [];
+    const matched = items.filter(s =>
       s.has_content && (
         s.text.toLowerCase().includes(ql) ||
-        String(s.section).includes(ql) ||
-        (s.section_thai || '').includes(q)
+        String(s.section || s.article || '').includes(ql) ||
+        (s.section_thai || s.article_thai || '').includes(q)
       )
     );
     if (!matched.length) {
